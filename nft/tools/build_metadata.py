@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 PLACEHOLDER = "REPLACE_WITH_IMAGES_CID"
 ZERO = "0x0000000000000000000000000000000000000000"
+PLACEHOLDER_FEE = "0x1111111111111111111111111111111111111111"  # Platzhalter, vor Mainnet ersetzen
 
 
 def sha256(p: Path) -> str:
@@ -47,8 +48,8 @@ def main() -> int:
     errors: list[str] = []
     if args.strict and img_cid == PLACEHOLDER:
         errors.append("cids.json fehlt oder images-CID nicht gesetzt")
-    if args.strict and col["fee_recipient"].lower() == ZERO:
-        errors.append("collection.fee_recipient ist die Null-Adresse")
+    if args.strict and col["fee_recipient"].lower() in (ZERO, PLACEHOLDER_FEE):
+        errors.append("collection.fee_recipient ist Null- oder Platzhalter-Adresse")
 
     clean = ROOT / "assets" / "clean"
     out_dir = BUILD / "metadata"

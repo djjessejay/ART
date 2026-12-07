@@ -5,7 +5,7 @@
     "description": "Pixel2Voxel: die Werke von DJ Jesse Jay als begehbare Voxel-Reliefs. Licht wird Hoehe, Neon wird Architektur. Jedes Token enthaelt ein 3D-Modell (glTF) und eine Vorschau. Designed by TwoDivision & @R† Artist Agency.",
     "external_link": "https://djjessejay.ch",
     "seller_fee_basis_points": 750,
-    "fee_recipient": "0x0000000000000000000000000000000000000000",
+    "fee_recipient": "0x1111111111111111111111111111111111111111",
     "creator": "DJ Jesse Jay",
     "ai_disclosure": "Quellbilder KI-gestuetzt erstellt und kuratiert; Voxelmodelle deterministisch per p2v-Algorithmus erzeugt.",
     "license": "CC BY-NC 4.0 (Bild und Modell); Marken DJ Jesse Jay, J·Γ-Logo und @R† bleiben vorbehalten",
