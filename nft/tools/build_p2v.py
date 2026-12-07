@@ -35,6 +35,7 @@ COL = ROOT / "p2v"
 OUT = ROOT / "build" / "p2v"
 PLACEHOLDER = "REPLACE_WITH_ASSETS_CID"
 ZERO = "0x0000000000000000000000000000000000000000"
+PLACEHOLDER_FEE = "0x1111111111111111111111111111111111111111"  # Platzhalter, vor Mainnet ersetzen
 
 
 def sha256(p: Path) -> str:
@@ -132,8 +133,8 @@ def main() -> int:
 
     if a.strict and cid == PLACEHOLDER:
         errors.append("p2v/cids.json fehlt oder assets-CID nicht gesetzt")
-    if a.strict and col["fee_recipient"].lower() == ZERO:
-        errors.append("collection.fee_recipient ist die Null-Adresse")
+    if a.strict and col["fee_recipient"].lower() in (ZERO, PLACEHOLDER_FEE):
+        errors.append("collection.fee_recipient ist Null- oder Platzhalter-Adresse")
     for e in errors:
         print(f"[fehler] {e}", file=sys.stderr)
     return 1 if errors else 0
