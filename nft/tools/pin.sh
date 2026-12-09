@@ -23,14 +23,17 @@
 #   - CIDv1 + raw-leaves fuer stabile, gateway-freundliche CIDs.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+# Absoluten Skriptpfad vor dem cd festhalten, sonst brechen die Aufrufe unten
+# beim Start aus einem anderen Verzeichnis (z. B. bash nft/tools/pin.sh all).
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+cd "$(dirname "$self")/.."
 stage="${1:-all}"
 
 if [[ "$stage" == "all" ]]; then
   rc=0
-  bash "$0" genesis || rc=1
+  bash "$self" genesis || rc=1
   echo
-  bash "$0" p2v || rc=1
+  bash "$self" p2v || rc=1
   exit "$rc"
 fi
 [[ "$stage" == "genesis" || "$stage" == "p2v" ]] || { echo "Nutzung: $0 [genesis|p2v|all]"; exit 2; }
@@ -118,18 +121,27 @@ pin_p2v() {
   remote_pin bdg-p2v-assets "$ASSETS_CID"
   remote_pin bdg-p2v-metadata "$METADATA_CID"
 
+  # Deploy.s.sol mintet die IDs 1..MINT_COUNT. MINT_COUNT nur ausgeben, wenn die
+  # mintbaren IDs genau dieses Praefix bilden (-1 = Luecke, z. B. 10 hold, 11 mint).
   read -r max_supply mint_count < <(python3 - <<'PY'
 import json
 t = json.load(open("p2v/collection.json", encoding="utf-8"))["tokens"]
-print(len(t), sum(1 for x in t if x["status"] == "mint"))
+ids = sorted(x["id"] for x in t if x["status"] == "mint")
+print(len(t), len(ids) if ids == list(range(1, len(ids) + 1)) else -1)
 PY
 )
   cat <<EOF
 
 P2V fertig. Fuer das Deployment:
-  export METADATA_CID=$METADATA_CID MAX_SUPPLY=$max_supply MINT_COUNT=$mint_count
-  Pruefung: ipfs cat $METADATA_CID/metadata/1.json
 EOF
+  if [[ "$mint_count" -ge 0 ]]; then
+    echo "  export METADATA_CID=$METADATA_CID MAX_SUPPLY=$max_supply MINT_COUNT=$mint_count"
+  else
+    echo "  export METADATA_CID=$METADATA_CID MAX_SUPPLY=$max_supply"
+    echo "  WARNUNG: Die mintbaren IDs sind kein Praefix 1..N. Deploy.s.sol mintet 1..MINT_COUNT,"
+    echo "           daher keinen MINT_COUNT setzen. Freigegebene IDs einzeln mit mint(to, id) minten."
+  fi
+  echo "  Pruefung: ipfs cat $METADATA_CID/metadata/1.json"
 }
 
 "pin_$stage"
