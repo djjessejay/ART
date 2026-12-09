@@ -11,7 +11,8 @@ Ablauf in zwei Stufen wie bei Genesis: Assets bauen -> pinnen (ASSETS_CID) -> Me
 Die CID liest der Builder aus p2v/cids.json, sonst Platzhalter.
 
 Gates:
-  - Token auf "mint" mit offener Freigabe -> Abbruch
+  - Token auf "mint" mit offener Freigabe -> Abbruch (erledigt: done; vom Rechteinhaber
+    auf eigene Verantwortung uebernommen: accepted, mit accepted_by/accepted_on im Manifest)
   - --strict: Platzhalter-CID, Null-Adresse, fehlende Vorschau -> Abbruch
   - --render: Vorschauen per tools/js/render_glb.js (braucht three + playwright)
 """
@@ -67,7 +68,7 @@ def main() -> int:
             continue
         if t["status"] != "mint":
             continue
-        open_items = [c["item"] for c in t.get("clearance", []) if c["state"] != "done"]
+        open_items = [c["item"] for c in t.get("clearance", []) if c["state"] not in ("done", "accepted")]
         if open_items:
             errors.append(f"Token {t['id']} ({t['name']}) hat offene Freigaben: {open_items}")
             continue
