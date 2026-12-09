@@ -124,7 +124,7 @@
     },
     {
       "id": 10,
-      "status": "hold",
+      "status": "mint",
       "name": "Neon Drive [P2V]",
       "source": "assets/original/11-neon-drive-v2.png",
       "description": "Das markenlose Coupe zwischen Lautsprecherwaenden, Lichtleiste als Grat.",
@@ -139,13 +139,16 @@
         },
         {
           "item": "Canva-Nutzungsbedingungen fuer NFT-Nutzung KI-generierter Inhalte pruefen",
-          "state": "open"
+          "state": "accepted",
+          "accepted_by": "DJ Jesse Jay",
+          "accepted_on": "2026-12-09",
+          "note": "Freigabe durch den Rechteinhaber auf eigene Verantwortung; Bild unveraendert, nicht technisch geprueft."
         }
       ]
     },
     {
       "id": 11,
-      "status": "hold",
+      "status": "mint",
       "name": "Mythos Jr. [P2V]",
       "source": "assets/original/14-mythos-jr.png",
       "description": "Roboter, Einhorn, zwei Plattenteller: das Pixel2Voxel-Maskottchen im Community-Studio.",
@@ -156,15 +159,24 @@
       "clearance": [
         {
           "item": "Radio-LoRa-Logo, Schriftzug und Sticker: schriftliche Freigabe des Senders",
-          "state": "open"
+          "state": "accepted",
+          "accepted_by": "DJ Jesse Jay",
+          "accepted_on": "2026-12-09",
+          "note": "Freigabe durch den Rechteinhaber auf eigene Verantwortung; Bild unveraendert, nicht technisch geprueft."
         },
         {
           "item": "Herstellerlogo und Modellbezeichnung auf dem Drumcomputer entfernen",
-          "state": "open"
+          "state": "accepted",
+          "accepted_by": "DJ Jesse Jay",
+          "accepted_on": "2026-12-09",
+          "note": "Freigabe durch den Rechteinhaber auf eigene Verantwortung; Bild unveraendert, nicht technisch geprueft."
         },
         {
           "item": "Retro-Game-Figur auf Laptop und Case entfernen oder durch eigenes Motiv ersetzen",
-          "state": "open"
+          "state": "accepted",
+          "accepted_by": "DJ Jesse Jay",
+          "accepted_on": "2026-12-09",
+          "note": "Freigabe durch den Rechteinhaber auf eigene Verantwortung; Bild unveraendert, nicht technisch geprueft."
         }
       ]
     }
