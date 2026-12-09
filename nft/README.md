@@ -93,7 +93,9 @@ make analyze            # Bildanalyse
 make retouch            # Wave-II-Retusche (opencv-python-headless)
 make metadata           # Assets + Metadaten mit Platzhalter-CID (Review)
 make test               # forge test (Unit + Fuzz)
-make pin                # Kubo lokal: IMAGES_CID, dann METADATA_CID
+make pin                # Kubo lokal, beide Kollektionen: cids.json und p2v/cids.json
+make pin-genesis        # nur Genesis: IMAGES_CID, dann METADATA_CID
+make pin-p2v            # nur P2V: ASSETS_CID, dann METADATA_CID (node + three + playwright)
 export OWNER=0x...  ROYALTY_RECEIVER=0x...  METADATA_CID=bafy...
 make deploy-testnet     # Base Sepolia, Ledger
 ```
@@ -104,7 +106,8 @@ Sicherheitsregeln:
 
 - Kubo-API nur auf 127.0.0.1 (`pin.sh` bricht sonst ab). Kein oeffentlicher Port 5001.
 - Kein Private Key in `.env` oder CI. Signatur nur per Ledger (`--ledger`) oder verschluesseltem Keystore (`cast wallet import`).
-- `fee_recipient` in `collection.json` vor dem Strict-Build setzen (aktuell Null-Adresse, Strict-Build schlaegt bewusst fehl).
+- `fee_recipient` in `collection.json` und `p2v/collection.json` vor dem Strict-Build setzen (aktuell Platzhalter `0x1111...1111`, Strict-Build schlaegt bewusst fehl).
+- `pin.sh p2v` schreibt die Assets-CID nach `p2v/cids.json`, bevor das Strict-Gate prueft. Steht noch der Platzhalter, bricht Stufe 3 ab, die Assets-CID bleibt erhalten. Nach dem Neubau wird die Assets-CID erneut berechnet und muss identisch sein, sonst passen die sha256-Werte der Metadaten nicht zu den gepinnten Dateien.
 
 ## 6. Verifikation
 

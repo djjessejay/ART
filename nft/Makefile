@@ -1,4 +1,4 @@
-.PHONY: all retouch analyze assets metadata metadata-strict test pin deploy-testnet clean
+.PHONY: all retouch analyze assets metadata metadata-strict test pin pin-genesis pin-p2v deploy-testnet clean
 
 PY ?= python3
 
@@ -22,8 +22,14 @@ metadata-strict: assets  ## Gate fuer Mainnet: keine Platzhalter
 test:               ## Foundry-Tests inkl. Fuzzing
 	cd contracts && forge test -vv
 
-pin:                ## Zwei-Stufen-Pinning ueber lokale Kubo-Node
-	bash tools/pin.sh
+pin:                ## Zwei-Stufen-Pinning beider Kollektionen ueber lokale Kubo-Node
+	bash tools/pin.sh all
+
+pin-genesis:        ## nur Genesis -> cids.json
+	bash tools/pin.sh genesis
+
+pin-p2v:            ## nur P2V -> p2v/cids.json (braucht node + three + playwright)
+	bash tools/pin.sh p2v
 
 deploy-testnet:     ## Base Sepolia, Signatur per Ledger
 	cd contracts && forge script script/Deploy.s.sol --rpc-url base_sepolia --ledger --sender $$OWNER --broadcast --verify
