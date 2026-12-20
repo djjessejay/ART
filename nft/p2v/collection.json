@@ -182,7 +182,7 @@
     },
     {
       "id": 12,
-      "status": "hold",
+      "status": "mint",
       "name": "CY8ER Badge [P2V]",
       "source": "assets/original/15-cy8er-badge.gif",
       "description": "Das Medaillon von Zuerich, Frame 1 als Voxel-Relief: blauer Neonring, @R†-Siegel im Zentrum, Wolken als Sockel.",
@@ -193,7 +193,10 @@
       "clearance": [
         {
           "item": "Schweizer Wappen (Schild oben links) im Bild: Abbildung pruefen (Wappenschutzgesetz) oder entfernen",
-          "state": "open"
+          "state": "accepted",
+          "accepted_by": "DJ Jesse Jay",
+          "accepted_on": "2026-12-20",
+          "note": "Freigabe durch den Rechteinhaber auf eigene Verantwortung; Bild unveraendert, nicht rechtlich geprueft."
         }
       ]
     }
