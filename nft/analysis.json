@@ -600,6 +600,46 @@
     "cyan_magenta": 458.667
   },
   {
+    "file": "15-cy8er-badge.gif",
+    "sha256": "38e5802d6fce5b232292053e2f0585240a2b7705765fd4cf1986e2e518da90db",
+    "bytes": 3269292,
+    "format": "GIF",
+    "width": 640,
+    "height": 360,
+    "aspect": "1.778",
+    "frames": 30,
+    "palette": [
+      {
+        "hex": "#182536",
+        "share": 0.2634
+      },
+      {
+        "hex": "#78B4DC",
+        "share": 0.2086
+      },
+      {
+        "hex": "#226AAE",
+        "share": 0.1679
+      },
+      {
+        "hex": "#B6C7D2",
+        "share": 0.1609
+      },
+      {
+        "hex": "#D8E4EE",
+        "share": 0.1218
+      },
+      {
+        "hex": "#517793",
+        "share": 0.0774
+      }
+    ],
+    "luminance": 0.5117,
+    "saturation": 0.4715,
+    "neon_index": 0.2064,
+    "cyan_magenta": null
+  },
+  {
     "file": "00-neon-drive.png",
     "sha256": "f4e5fef5edaa6942dabfe90cff2a370414d21fea247e8a2019940e7913ea1e8d",
     "bytes": 5087871,
