@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Klangwerk</title>
+  <style>
+    body { margin: 0; background: #0b0221; color: #f4f0ff; font: 15px system-ui, sans-serif; }
+    header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem 1rem; }
+    button, input { font: inherit; color: inherit; background: #1b0b4a; border: 1px solid #2de2e6; border-radius: 6px; padding: .35rem .8rem; }
+    canvas { display: block; width: 100%; max-height: calc(100vh - 4rem); object-fit: contain; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="play">Play</button>
+    <button id="stop">Stop</button>
+    <button id="live">MIDI live</button>
+    <input id="file" type="file" accept=".mid,.midi">
+    <span id="status">Demo geladen</span>
+  </header>
+  <canvas id="stage" width="1280" height="720" aria-label="Animierte Instrumente"></canvas>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# Klangwerk
+
+MIDI-gesteuerte Instrumentenanimation im Synthwave-Look: Neon-Glockenspiel mit ballistischen Bällen, Laserharfe, Pulsring mit JJ-Logo. Eigene Entwürfe, inspiriert vom Prinzip hinter Animusic (die Musik choreografiert die Maschine). Keine Abhängigkeiten.
+
+## Start
+
+    npm run serve      # http://127.0.0.1:8080
+    npm test
+    npm run export -- song.mid csv > events.csv
+
+Play startet die Demo. Über das Dateifeld lädt eine eigene .mid (Format 0/1). "MIDI live" nimmt ein Web-MIDI-Gerät (Chromium, Firefox).
+
+## Architektur
+
+```mermaid
+flowchart LR
+  F[.mid Datei] --> P[midi.js]
+  D[demo.js] --> S
+  P --> S[scene.js buildScore]
+  L[Web MIDI] --> S
+  S --> B[ballistics.js]
+  S --> R["frame(score, t)"]
+  C[(AudioContext Uhr)] --> R
+  C --> Y[synth.js]
+  R --> V[render.js Canvas]
+  S --> E[export-events.js CSV/JSON]
+```
+
+## Modell
+
+Ein Ball startet bei t_hit - T an p0 und erreicht p1 mit v0 = (p1 - p0)/T - g·T/2 (Schwerkraft nur in y). frame(score, t) ist eine reine Funktion: gleiche Zeit, gleiches Bild.
+
+| Quelle | Instrument |
+|---|---|
+| Kanal 10 (Drums) | Pulsring und Bodenraster |
+| Tonhöhe unter C3 (48) | Laserharfe, 12 Saiten nach Tonklasse |
+| alle anderen | Glockenspiel, bis 24 Stäbe |
+
+Live-Betrieb: Animation und Ton laufen 0.9 s hinter der Eingabe, weil die Bälle Vorlauf brauchen. Für DJ-Sets daher die vorab analysierte .mid verwenden.
+
+## Testplan
+
+Automatisch: Parser (Tempo-Map, Running Status, Fehlerfälle), Treffergenauigkeit, Determinismus, Routing.
+
+Manuell vor einem Auftritt: Ton-Bild-Sync am Ziel-Ausgabegerät (Bluetooth vermeiden), 10 Minuten Dauerlauf, MIDI-Gerät während des Betriebs abziehen und wieder anstecken.
+
+## Roadmap
+
+1. Offline-Render nach MP4 (Frame-Export und ffmpeg).
+2. OSC/WebSocket-Bridge nach TouchDesigner und DMX.
+3. 3D-Bühne mit WebGPU und Kamerafahrten.
+4. Audio statt MIDI: Onset-Erkennung als Vorstufe.
+
+## Grenzen
+
+Format 2 und SMPTE-Zeitbasis werden abgelehnt. Sustain-Pedal und Pitch-Bend werden ignoriert. Im Live-Betrieb entstehen die Stäbe aus den zuletzt gespielten Tonhöhen, ihre Positionen können sich dabei verschieben.
