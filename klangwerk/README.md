@@ -10,6 +10,10 @@ MIDI-gesteuerte Instrumentenanimation im Synthwave-Look: Neon-Glockenspiel mit b
 
 Play startet die Demo. Über das Dateifeld lädt eine eigene .mid (Format 0/1). "MIDI live" nimmt ein Web-MIDI-Gerät (Chromium, Firefox).
 
+## Klang und Funkeln
+
+Das Glockenspiel klingt als Steelpan (Grundton, leicht schwebende Oktave, Duodezime, kurzer Tonhöhenfall beim Anschlag). Jeder Treffer funkelt 0.6 s in Lagunen-, Sonnen- und Korallenfarben. Das betrifft Vorschau-Synth und beide Themes; eine eigene Audiospur im Render bleibt unverändert.
+
 ## Themes
 
 | Theme | Bühne |

@@ -10,7 +10,8 @@ export function demoNotes(bpm = 124, bars = 8) {
     const root = roots[bar % roots.length];
     for (let q = 0; q < 4; q++) add(t0 + q * beat, 36, 120, 9);
     for (let q = 0; q < 4; q++) add(t0 + (q + 0.5) * beat, root - 12 + (q === 3 ? 7 : 0), 100);
-    for (let s = 0; s < 8; s++) add(t0 + (s * beat) / 2, root + 24 + arp[(s + bar) % arp.length], 70 + (s % 2 ? 0 : 30));
+    const steps = bar < bars / 2 ? 8 : 16; // Achtel, dann Sechzehntel
+    for (let s = 0; s < steps; s++) add(t0 + (s * 4 * beat) / steps, root + 24 + arp[(s + bar) % arp.length], 70 + (s % 2 ? 0 : 30));
   }
   return notes.sort((a, b) => a.time - b.time || a.pitch - b.pitch);
 }

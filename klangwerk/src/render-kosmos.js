@@ -1,6 +1,7 @@
 // Theme "Kosmos": gleiche Physik und gleiche Trefferpunkte wie render.js, anderes Bühnenbild.
 // Glühen über additive Doppelstriche statt shadowBlur, das hält die Bildrate stabil.
 import { WIDTH, HEIGHT } from './scene.js';
+import { drawGlints } from './glints.js';
 import { hexCenters, metatronNodes, seeded } from './geometry.js';
 
 const C = { bg: '#070a1c', gold: '#ffd27a', cyan: '#3fe0e8', violet: '#b86bff', white: '#fff6e0' };
@@ -42,6 +43,8 @@ export function drawKosmos(ctx, score, state, t) {
     dot(ctx, b.x, b.y, 16 + b.velocity / 12, C.gold, 0.18 * b.alpha);
     dot(ctx, b.x, b.y, 4 + b.velocity / 26, C.white, b.alpha);
   }
+
+  drawGlints(ctx, state.glints);
 
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
