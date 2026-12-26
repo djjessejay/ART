@@ -31,6 +31,19 @@ flowchart LR
 
 Vor einem Auftritt zusätzlich prüfen: Bildrate auf der Ziel-GPU, Bloom an und aus während der Wiedergabe.
 
+## MP4-Render für Blue Dimension
+
+Voraussetzungen: ffmpeg und Playwright mit Chromium (`npm i -g playwright && npx playwright install chromium`, bei globaler Installation `NODE_PATH="$(npm root -g)"` setzen). Der Live-Betrieb bleibt ohne Abhängigkeiten.
+
+    npm run render -- --limit 10                      # Probelauf mit Demo
+    npm run render -- track.mid --audio track.wav --offset 0.42 --out bd-teaser.mp4
+
+`--offset` ist die Sekunde in der Audiodatei, auf der MIDI-Zeit 0 liegt (meist der erste Downbeat). Das Video beginnt 1 s davor, damit die ersten Bälle fliegen können; liegt der Downbeat später, wird der Anfang der Audiodatei abgeschnitten. Ausgabe: H.264 (CRF 18, BT.709), AAC 320 kbit/s. Alle Optionen: `npm run render -- --help`.
+
+Jedes Bild wird einzeln berechnet, die Renderzeit hängt von der Maschine ab, die Synchronität nicht. Gedacht für Clips und einzelne Tracks, nicht für eine ganze Sechs-Stunden-Sendung. Musik nur mit den nötigen Rechten veröffentlichen.
+
+Manuell prüfen: Downbeat im Video gegen die Kick (Offset), Titel lesbar auf dem Handy.
+
 ## Architektur
 
 ```mermaid
@@ -67,7 +80,7 @@ Manuell vor einem Auftritt: Ton-Bild-Sync am Ziel-Ausgabegerät (Bluetooth verme
 
 ## Roadmap
 
-1. Offline-Render nach MP4 (Frame-Export und ffmpeg).
+1. Hochkant-Format (9:16) für Social Clips.
 2. OSC/WebSocket-Bridge nach TouchDesigner und DMX.
 3. 3D-Bühne in WebGPU mit Kamerafahrten.
 4. Audio statt MIDI: Onset-Erkennung als Vorstufe.

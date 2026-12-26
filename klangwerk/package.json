@@ -8,6 +8,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "serve": "python3 -m http.server 8080 --bind 127.0.0.1",
-    "export": "node tools/export-events.js"
+    "export": "node tools/export-events.js",
+    "render": "node tools/render.js"
   }
 }
