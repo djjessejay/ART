@@ -6,6 +6,7 @@ export const HEIGHT = 720;
 export const FLIGHT = 0.9;   // Sekunden Vorlauf pro Ball
 export const BOUNCE = 0.35;  // Sekunden Abprall nach dem Treffer
 export const DECAY = 1.4;    // Ausschwingzeit
+export const GLINT = 0.6;    // Funkeln nach dem Treffer
 
 const KICK_CHANNEL = 9;      // General MIDI: Kanal 10 = Drums
 const BASS_SPLIT = 48;       // < C3 geht auf die Laserharfe
@@ -62,6 +63,7 @@ function firstIndexAt(events, time) {
 export function frame(score, t) {
   const state = {
     balls: [],
+    glints: [],
     bars: score.bars.map(() => 0),
     strings: new Array(score.strings).fill(0),
     pulse: 0,
@@ -87,7 +89,10 @@ export function frame(score, t) {
 
     if (age < 0) continue;
     const energy = envelope(age, e.velocity);
-    if (e.instrument === 'bells') state.bars[e.slot] = Math.max(state.bars[e.slot], energy);
+    if (e.instrument === 'bells') {
+      state.bars[e.slot] = Math.max(state.bars[e.slot], energy);
+      if (age < GLINT) state.glints.push({ x: e.to.x, y: e.to.y, age, velocity: e.velocity, seed: i });
+    }
     else if (e.instrument === 'harp') state.strings[e.slot] = Math.max(state.strings[e.slot], energy);
     else state.pulse = Math.max(state.pulse, energy);
   }

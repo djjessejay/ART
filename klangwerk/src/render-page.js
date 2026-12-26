@@ -7,7 +7,7 @@ import { playNote } from './synth.js';
 
 let job;
 
-async function init({ notes, width, height, theme, bloom, intensity, title, subtitle, quality }) {
+async function init({ notes, width, height, theme, bloom, intensity, title, subtitle, quality, social }) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -19,11 +19,13 @@ async function init({ notes, width, height, theme, bloom, intensity, title, subt
     glow = await createBloom(canvas, glowCanvas);
     if (!glow) return { error: 'WebGPU-Bloom nicht verfügbar (--no-bloom oder --swiftshader verwenden)' };
   }
-  job = { ctx, canvas, glow, glowCanvas, intensity, title, subtitle, quality, score: buildScore(notes), render: theme === 'neon' ? draw : drawKosmos };
+  job = { ctx, canvas, glow, glowCanvas, intensity, title, subtitle, quality, social, score: buildScore(notes), render: theme === 'neon' ? draw : drawKosmos };
   return {};
 }
 
-function drawTitle(ctx, title, subtitle) {
+// social: Titel über der Bedienleiste der Player halten (10 % Titel-Sicherheitsrand).
+function drawTitle(ctx, title, subtitle, social) {
+  const baseline = social ? HEIGHT - 128 : HEIGHT - 78;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.shadowColor = '#3fe0e8';
@@ -31,11 +33,11 @@ function drawTitle(ctx, title, subtitle) {
   ctx.fillStyle = '#fff6e0';
   if (title) {
     ctx.font = '600 46px system-ui, sans-serif';
-    ctx.fillText(title, WIDTH / 2, HEIGHT - 78);
+    ctx.fillText(title, WIDTH / 2, baseline);
   }
   if (subtitle) {
     ctx.font = '22px system-ui, sans-serif';
-    ctx.fillText(subtitle, WIDTH / 2, HEIGHT - 40);
+    ctx.fillText(subtitle, WIDTH / 2, baseline + 40);
   }
   ctx.restore();
 }
@@ -45,7 +47,7 @@ function renderFrame(t) {
   const { ctx, canvas, glow, glowCanvas, score, render } = job;
   const state = frame(score, t);
   render(ctx, score, state, t);
-  drawTitle(ctx, job.title, job.subtitle);
+  drawTitle(ctx, job.title, job.subtitle, job.social);
   if (glow) glow.render(job.intensity * (1 + 0.6 * state.pulse));
   return (glow ? glowCanvas : canvas).toDataURL('image/jpeg', job.quality).split(',')[1];
 }
