@@ -4,10 +4,13 @@ import { draw } from './render.js';
 import { drawKosmos } from './render-kosmos.js';
 import { playNote } from './synth.js';
 import { demoNotes } from './demo.js';
+import { createBloom } from './bloom.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('stage');
 const ctx = canvas.getContext('2d');
+const glowCanvas = $('glow');
+let bloom = null;
 const LOOKAHEAD = 0.15;
 
 let audio;
@@ -108,9 +111,28 @@ $('file').onchange = async ({ target }) => {
   }
 };
 
+function disableBloom(reason) {
+  bloom = null;
+  $('bloom').checked = false;
+  $('bloom').disabled = true;
+  $('bloom').parentElement.title = reason;
+}
+
+createBloom(canvas, glowCanvas, { onLost: () => disableBloom('GPU-Verbindung verloren, bitte neu laden') })
+  .then((result) => {
+    if (result) bloom = result;
+    else disableBloom('WebGPU nicht verfügbar');
+  })
+  .catch((error) => disableBloom(error.message));
+
 (function loop() {
   const t = live ? audio.currentTime - origin - (audio.outputLatency || 0) : playing ? songTime() : -10; // Ruhebild ohne Bälle
   const render = $('theme').value === 'neon' ? draw : drawKosmos;
-  render(ctx, score, frame(score, t), t);
+  const state = frame(score, t);
+  render(ctx, score, state, t);
+  const glowing = bloom !== null && render === drawKosmos && $('bloom').checked;
+  if (glowing) bloom.render(Number($('intensity').value) * (1 + 0.6 * state.pulse));
+  glowCanvas.hidden = !glowing;
+  canvas.hidden = glowing;
   requestAnimationFrame(loop);
 })();

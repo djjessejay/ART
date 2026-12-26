@@ -19,6 +19,18 @@ Play startet die Demo. Über das Dateifeld lädt eine eigene .mid (Format 0/1). 
 
 Beide Renderer lesen denselben frame(score, t); Trefferpunkte und Sync sind identisch.
 
+## Bloom (WebGPU)
+
+Nur im Theme Kosmos. Die 2D-Szene wird pro Frame als Textur hochgeladen, ein Bright-Pass trennt helle Linien ab, sechs Halbstufen werden nach unten und oben gefiltert und per Screen-Blend zurückgemischt. Die Kick hebt die Stärke um bis zu 60 %. Ohne WebGPU (oder bei Geräteverlust) bleibt das 2D-Bild, der Schalter ist dann deaktiviert. WebGPU braucht einen sicheren Kontext (localhost oder HTTPS).
+
+```mermaid
+flowchart LR
+  A[Canvas 2D] --> B[Textur] --> C[Bright-Pass] --> D[Downsample x5] --> E[Upsample x5] --> F[Composite]
+  B --> F
+```
+
+Vor einem Auftritt zusätzlich prüfen: Bildrate auf der Ziel-GPU, Bloom an und aus während der Wiedergabe.
+
 ## Architektur
 
 ```mermaid
@@ -57,7 +69,7 @@ Manuell vor einem Auftritt: Ton-Bild-Sync am Ziel-Ausgabegerät (Bluetooth verme
 
 1. Offline-Render nach MP4 (Frame-Export und ffmpeg).
 2. OSC/WebSocket-Bridge nach TouchDesigner und DMX.
-3. 3D-Bühne mit WebGPU und Kamerafahrten.
+3. 3D-Bühne in WebGPU mit Kamerafahrten.
 4. Audio statt MIDI: Onset-Erkennung als Vorstufe.
 
 ## Grenzen

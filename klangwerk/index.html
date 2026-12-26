@@ -9,6 +9,7 @@
     body { margin: 0; background: #0b0221; color: #f4f0ff; font: 15px system-ui, sans-serif; }
     header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem 1rem; }
     button, input, select { font: inherit; color: inherit; background: #1b0b4a; border: 1px solid #2de2e6; border-radius: 6px; padding: .35rem .8rem; }
+    canvas[hidden] { display: none; }
     canvas { display: block; width: 100%; max-height: calc(100vh - 4rem); object-fit: contain; }
   </style>
 </head>
@@ -18,10 +19,13 @@
     <button id="stop">Stop</button>
     <button id="live">MIDI live</button>
     <select id="theme" aria-label="Theme"><option value="kosmos">Kosmos</option><option value="neon">Neon</option></select>
+    <label><input id="bloom" type="checkbox" checked> Bloom</label>
+    <label>Stärke <input id="intensity" type="range" min="0" max="3" step="0.1" value="1.4"></label>
     <input id="file" type="file" accept=".mid,.midi">
     <span id="status">Demo geladen</span>
   </header>
   <canvas id="stage" width="1280" height="720" aria-label="Animierte Instrumente"></canvas>
+  <canvas id="glow" width="1280" height="720" aria-label="Animierte Instrumente mit Bloom" hidden></canvas>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>
