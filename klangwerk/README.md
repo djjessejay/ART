@@ -10,6 +10,10 @@ MIDI-gesteuerte Instrumentenanimation im Synthwave-Look: Neon-Glockenspiel mit b
 
 Play startet die Demo. Über das Dateifeld lädt eine eigene .mid (Format 0/1). "MIDI live" nimmt ein Web-MIDI-Gerät (Chromium, Firefox).
 
+## Klang und Funkeln
+
+Das Glockenspiel klingt als Steelpan (Grundton, leicht schwebende Oktave, Duodezime, kurzer Tonhöhenfall beim Anschlag). Jeder Treffer funkelt 0.6 s in Lagunen-, Sonnen- und Korallenfarben. Das betrifft Vorschau-Synth und beide Themes; eine eigene Audiospur im Render bleibt unverändert.
+
 ## Themes
 
 | Theme | Bühne |
@@ -37,6 +41,21 @@ Voraussetzungen: ffmpeg und Playwright mit Chromium (`npm i -g playwright && npx
 
     npm run render -- --limit 10                      # Probelauf mit Demo
     npm run render -- track.mid --audio track.wav --offset 0.42 --out bd-teaser.mp4
+
+### Social Clips (16:9)
+
+    npm run render -- track.mid --audio track.wav --offset 0.42 --social --start 64 --duration 30 --out bd-clip.mp4
+
+| Eigenschaft | Wert |
+|---|---|
+| Bild | 1920x1080, H.264, 30 fps |
+| Länge | 30 s, mit `--duration` änderbar |
+| Blenden | 0.5 s Bild und Ton |
+| Lautheit | -14 LUFS, True Peak -1 dB (ein Durchlauf, Abweichung möglich) |
+| Titel | 10 % Sicherheitsrand unten |
+| Thumbnail | `bd-clip.jpg`, Bild aus der Clipmitte |
+
+`--start` zählt in Songzeit; im Takt: (Takt - 1) x 4 x 60 / BPM. Längen- und Lautheitsvorgaben der Plattformen ändern sich, vor dem Upload prüfen.
 
 `--offset` ist die Sekunde in der Audiodatei, auf der MIDI-Zeit 0 liegt (meist der erste Downbeat). Das Video beginnt 1 s davor, damit die ersten Bälle fliegen können; liegt der Downbeat später, wird der Anfang der Audiodatei abgeschnitten. Ausgabe: H.264 (CRF 18, BT.709), AAC 320 kbit/s. Alle Optionen: `npm run render -- --help`.
 
@@ -80,7 +99,7 @@ Manuell vor einem Auftritt: Ton-Bild-Sync am Ziel-Ausgabegerät (Bluetooth verme
 
 ## Roadmap
 
-1. Hochkant-Format (9:16) für Social Clips.
+1. Hochkant-Format (9:16).
 2. OSC/WebSocket-Bridge nach TouchDesigner und DMX.
 3. 3D-Bühne in WebGPU mit Kamerafahrten.
 4. Audio statt MIDI: Onset-Erkennung als Vorstufe.

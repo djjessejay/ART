@@ -19,7 +19,9 @@ const USAGE = `usage: npm run render -- [song.mid] [options]
   --title TEXT      Standard "Blue Dimension"
   --subtitle TEXT   Standard "Radio LoRa · Do 00:00–06:00"
   --size 1080p|720p --fps N --theme kosmos|neon --intensity 0..3
-  --limit SEC       nur die ersten SEC Sekunden rendern (Probelauf)
+  --social          16:9-Clip: 30 s, Blenden 0.5 s, -14 LUFS, sicherer Titel, Thumbnail
+  --start SEC       Clipbeginn in Songzeit (MIDI-Zeit)
+  --duration SEC    Cliplänge (--limit ist gleichbedeutend)
   --no-bloom        --swiftshader (Software-GPU, z. B. auf Servern)`;
 
 const SIZES = { '1080p': [1920, 1080], '720p': [1280, 720] };
@@ -33,7 +35,8 @@ function options() {
       audio: { type: 'string' }, offset: string('0'), out: string('blue-dimension.mp4'),
       title: string('Blue Dimension'), subtitle: string('Radio LoRa · Do 00:00–06:00'),
       size: string('1080p'), fps: string('30'), theme: string('kosmos'), intensity: string('1.4'),
-      limit: { type: 'string' }, 'no-bloom': { type: 'boolean' }, swiftshader: { type: 'boolean' },
+      limit: { type: 'string' }, duration: { type: 'string' }, start: string('0'),
+      social: { type: 'boolean' }, 'no-bloom': { type: 'boolean' }, swiftshader: { type: 'boolean' },
       help: { type: 'boolean' },
     },
   });
@@ -48,13 +51,18 @@ function options() {
   };
   if (!SIZES[values.size]) throw new Error('--size: 1080p oder 720p');
   if (!['kosmos', 'neon'].includes(values.theme)) throw new Error('--theme: kosmos oder neon');
+  const length = values.duration ?? values.limit;
+  if (length !== undefined && !(Number(length) > 0)) throw new Error('--duration: positive Zahl');
   return {
     ...values,
     midi: positionals[0],
     offset: number('offset'),
     fps: number('fps'),
     intensity: number('intensity'),
-    limit: values.limit === undefined ? undefined : number('limit'),
+    start: number('start'),
+    limit: length === undefined ? (values.social ? 30 : undefined) : Number(length),
+    fade: values.social ? 0.5 : 0,
+    loudness: values.social ? -14 : undefined,
   };
 }
 
@@ -108,7 +116,7 @@ async function main() {
     const [width, height] = SIZES[o.size];
     const { error } = await page.evaluate((c) => window.klang.init(c), {
       notes, width, height, theme: o.theme, bloom: !o['no-bloom'], intensity: o.intensity,
-      title: o.title, subtitle: o.subtitle, quality: 0.95,
+      title: o.title, subtitle: o.subtitle, quality: 0.95, social: o.social,
     });
     if (error) throw new Error(error);
 
@@ -118,14 +126,15 @@ async function main() {
       await writeFile(audio, Buffer.from(await page.evaluate((n) => window.klang.synthWav(n), notes), 'base64'));
     }
 
-    const plan = planRender({ midiDuration, audioDuration, offset: o.offset, fps: o.fps, limit: o.limit });
-    ffmpeg = spawn('ffmpeg', ffmpegArgs(plan, { audio, output: partial }), { stdio: ['pipe', 'inherit', 'inherit'] });
+    const plan = planRender({ midiDuration, audioDuration, offset: o.offset, fps: o.fps, start: o.start, limit: o.limit });
+    ffmpeg = spawn('ffmpeg', ffmpegArgs(plan, { audio, output: partial, fade: o.fade, loudness: o.loudness }), { stdio: ['pipe', 'inherit', 'inherit'] });
     const closed = once(ffmpeg, 'close');
     ffmpeg.stdin.on('error', () => {}); // Abbruch wird über den Exit-Code gemeldet
 
     for (let i = 0; i < plan.frames; i++) {
       const jpeg = await page.evaluate((t) => window.klang.renderFrame(t), songTimeAt(plan, i));
       if (ffmpeg.exitCode !== null) break;
+      if (o.social && i === plan.frames >> 1) await writeFile(`${o.out.replace(/\.mp4$/i, '')}.jpg`, Buffer.from(jpeg, 'base64'));
       if (!ffmpeg.stdin.write(Buffer.from(jpeg, 'base64'))) await Promise.race([once(ffmpeg.stdin, 'drain'), closed]);
       if (i % (plan.fps * 5) === 0) process.stderr.write(`\r${i}/${plan.frames} Bilder`);
     }

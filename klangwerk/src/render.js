@@ -1,4 +1,5 @@
 import { WIDTH, HEIGHT } from './scene.js';
+import { drawGlints } from './glints.js';
 
 const C = { bg: '#0b0221', grid: '#3a1c71', cyan: '#2de2e6', pink: '#ff2a6d', violet: '#b967ff', gold: '#f9c80e', white: '#f4f0ff' };
 
@@ -34,6 +35,7 @@ export function draw(ctx, score, state, t) {
   }
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
+  drawGlints(ctx, state.glints);
 }
 
 function glow(ctx, color, blur) {

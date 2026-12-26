@@ -27,3 +27,16 @@ test('ffmpeg arguments delay or skip the audio, never both', () => {
   assert.ok(skipped.includes('-ss') && skipped.includes('apad'));
   assert.equal(skipped.at(-1), 'o.mp4');
 });
+
+test('a clip from mid-song needs no lead and skips into the audio', () => {
+  const plan = planRender({ midiDuration: 120, audioDuration: 200, offset: 2, start: 64, limit: 30 });
+  assert.deepEqual([songTimeAt(plan, 0), plan.audioSkip, plan.audioDelay, plan.frames], [64, 66, 0, 900]);
+  assert.throws(() => planRender({ midiDuration: 10, start: 60 }), RangeError);
+});
+
+test('social clips get fades and loudness normalisation on a finite signal', () => {
+  const args = ffmpegArgs(planRender({ midiDuration: 60, limit: 30 }), { audio: 'a.wav', output: 'o.mp4', fade: 0.5, loudness: -14 });
+  const audio = args[args.indexOf('-af') + 1];
+  assert.match(audio, /apad,atrim=duration=30\.000,loudnorm=I=-14.*afade=t=out:st=29\.500/);
+  assert.match(args[args.indexOf('-vf') + 1], /fade=t=out:st=29\.500:d=0\.5$/);
+});
