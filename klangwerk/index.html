@@ -8,7 +8,7 @@
   <style>
     body { margin: 0; background: #0b0221; color: #f4f0ff; font: 15px system-ui, sans-serif; }
     header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem 1rem; }
-    button, input { font: inherit; color: inherit; background: #1b0b4a; border: 1px solid #2de2e6; border-radius: 6px; padding: .35rem .8rem; }
+    button, input, select { font: inherit; color: inherit; background: #1b0b4a; border: 1px solid #2de2e6; border-radius: 6px; padding: .35rem .8rem; }
     canvas { display: block; width: 100%; max-height: calc(100vh - 4rem); object-fit: contain; }
   </style>
 </head>
@@ -17,6 +17,7 @@
     <button id="play">Play</button>
     <button id="stop">Stop</button>
     <button id="live">MIDI live</button>
+    <select id="theme" aria-label="Theme"><option value="kosmos">Kosmos</option><option value="neon">Neon</option></select>
     <input id="file" type="file" accept=".mid,.midi">
     <span id="status">Demo geladen</span>
   </header>

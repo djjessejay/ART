@@ -1,6 +1,7 @@
 import { parseMidi } from './midi.js';
 import { buildScore, frame, FLIGHT, DECAY } from './scene.js';
 import { draw } from './render.js';
+import { drawKosmos } from './render-kosmos.js';
 import { playNote } from './synth.js';
 import { demoNotes } from './demo.js';
 
@@ -109,6 +110,7 @@ $('file').onchange = async ({ target }) => {
 
 (function loop() {
   const t = live ? audio.currentTime - origin - (audio.outputLatency || 0) : playing ? songTime() : -10; // Ruhebild ohne Bälle
-  draw(ctx, score, frame(score, t), t);
+  const render = $('theme').value === 'neon' ? draw : drawKosmos;
+  render(ctx, score, frame(score, t), t);
   requestAnimationFrame(loop);
 })();

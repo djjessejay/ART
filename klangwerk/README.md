@@ -10,6 +10,15 @@ MIDI-gesteuerte Instrumentenanimation im Synthwave-Look: Neon-Glockenspiel mit b
 
 Play startet die Demo. Über das Dateifeld lädt eine eigene .mid (Format 0/1). "MIDI live" nimmt ein Web-MIDI-Gerät (Chromium, Firefox).
 
+## Themes
+
+| Theme | Bühne |
+|---|---|
+| Kosmos (Standard) | Blume des Lebens (Kick), Metatron-Figuren und Wellenachse (Harfe), Kristalle (Glockenspiel), Galaxien |
+| Neon | Laserharfe, Bodenraster, JJ-Kreislogo |
+
+Beide Renderer lesen denselben frame(score, t); Trefferpunkte und Sync sind identisch.
+
 ## Architektur
 
 ```mermaid
