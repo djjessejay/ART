@@ -49,10 +49,11 @@ class WaveTwoSources(unittest.TestCase):
                 f"{t['name']}: Genesis #{twin['id']} und P2V #{t['id']} zeigen verschiedene Bilder",
             )
 
-    def test_reserved_tokens_have_existing_analysed_sources(self):
-        hold = [t for t in self.genesis if t.get("status") == "hold"]
-        self.assertEqual([t["id"] for t in hold], [8, 9])
-        for t in hold:
+    def test_wave_two_tokens_have_existing_analysed_sources(self):
+        """Gilt vor und nach der Freigabe: ein Wave-II-Token darf von hold auf mint wechseln."""
+        wave2 = [t for t in self.genesis if t.get("wave") == 2 and t.get("status") in ("hold", "mint")]
+        self.assertEqual(sorted(t["id"] for t in wave2), [8, 9])
+        for t in wave2:
             self.assertTrue(self.source_file(t).is_file(), f"Token {t['id']}: {self.source_file(t)} fehlt")
             self.assertIn(t["source"], self.analysis, f"Token {t['id']}: {t['source']} nicht in analysis.json")
 
