@@ -57,11 +57,30 @@ Voraussetzungen: ffmpeg und Playwright mit Chromium (`npm i -g playwright && npx
 
 `--start` zählt in Songzeit; im Takt: (Takt - 1) x 4 x 60 / BPM. Längen- und Lautheitsvorgaben der Plattformen ändern sich, vor dem Upload prüfen.
 
+### Hochkant (9:16)
+
+    npm run render -- track.mid --audio track.wav --offset 0.42 --social --format 9x16 --start 64 --out bd-story.mp4
+
+1080x1920, eigene Anordnung derselben Bühne (nur Theme Kosmos). Trefferzeiten sind identisch zum Querformat. Der Titel liegt oberhalb der unteren 20 %, die Player überdecken.
+
 `--offset` ist die Sekunde in der Audiodatei, auf der MIDI-Zeit 0 liegt (meist der erste Downbeat). Das Video beginnt 1 s davor, damit die ersten Bälle fliegen können; liegt der Downbeat später, wird der Anfang der Audiodatei abgeschnitten. Ausgabe: H.264 (CRF 18, BT.709), AAC 320 kbit/s. Alle Optionen: `npm run render -- --help`.
 
 Jedes Bild wird einzeln berechnet, die Renderzeit hängt von der Maschine ab, die Synchronität nicht. Gedacht für Clips und einzelne Tracks, nicht für eine ganze Sechs-Stunden-Sendung. Musik nur mit den nötigen Rechten veröffentlichen.
 
 Manuell prüfen: Downbeat im Video gegen die Kick (Offset), Titel lesbar auf dem Handy.
+
+## OSC für TouchDesigner
+
+    npm run osc -- track.mid --host 127.0.0.1 --port 9000 --delay 2 --loop
+
+| Adresse | Argumente |
+|---|---|
+| /klangwerk/launch | slot (i), velocity (i), Flugzeit (f); 0.9 s vor dem Treffer |
+| /klangwerk/bells | slot (i), pitch (i), velocity (i), Dauer (f) |
+| /klangwerk/harp | wie oben |
+| /klangwerk/pulse | wie oben |
+
+In TouchDesigner: OSC In DAT oder OSC In CHOP, Port 9000. Den Ton separat starten und MIDI-Zeit 0 auf `--delay` Sekunden nach dem Programmstart legen; eine Clock-Kopplung (Link, MIDI Clock) gibt es noch nicht. Die Genauigkeit hängt an den Node-Timern (Millisekundenbereich). UDP ist unverschlüsselt und ohne Anmeldung: nur im eigenen Netz verwenden.
 
 ## Architektur
 
@@ -99,10 +118,9 @@ Manuell vor einem Auftritt: Ton-Bild-Sync am Ziel-Ausgabegerät (Bluetooth verme
 
 ## Roadmap
 
-1. Hochkant-Format (9:16).
-2. OSC/WebSocket-Bridge nach TouchDesigner und DMX.
+1. Clock-Sync für OSC (Ableton Link oder MIDI Clock) und Art-Net für DMX.
+2. Audio-Analyse als Quelle, wenn keine MIDI-Datei vorliegt.
 3. 3D-Bühne in WebGPU mit Kamerafahrten.
-4. Audio statt MIDI: Onset-Erkennung als Vorstufe.
 
 ## Grenzen
 

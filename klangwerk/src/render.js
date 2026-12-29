@@ -1,5 +1,8 @@
-import { WIDTH, HEIGHT } from './scene.js';
+import { LAYOUTS } from './layouts.js';
 import { drawGlints } from './glints.js';
+
+// Das Neon-Theme gibt es nur im Querformat.
+const { width: WIDTH, height: HEIGHT } = LAYOUTS.landscape;
 
 const C = { bg: '#0b0221', grid: '#3a1c71', cyan: '#2de2e6', pink: '#ff2a6d', violet: '#b967ff', gold: '#f9c80e', white: '#f4f0ff' };
 

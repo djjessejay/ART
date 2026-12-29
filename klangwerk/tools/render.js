@@ -18,6 +18,7 @@ const USAGE = `usage: npm run render -- [song.mid] [options]
   --out FILE        Ausgabe (Standard blue-dimension.mp4)
   --title TEXT      Standard "Blue Dimension"
   --subtitle TEXT   Standard "Radio LoRa · Do 00:00–06:00"
+  --format 16x9|9x16  Querformat oder Hochkant (9x16 nur Theme kosmos)
   --size 1080p|720p --fps N --theme kosmos|neon --intensity 0..3
   --social          16:9-Clip: 30 s, Blenden 0.5 s, -14 LUFS, sicherer Titel, Thumbnail
   --start SEC       Clipbeginn in Songzeit (MIDI-Zeit)
@@ -25,6 +26,7 @@ const USAGE = `usage: npm run render -- [song.mid] [options]
   --no-bloom        --swiftshader (Software-GPU, z. B. auf Servern)`;
 
 const SIZES = { '1080p': [1920, 1080], '720p': [1280, 720] };
+const FORMATS = { '16x9': 'landscape', '9x16': 'portrait' };
 const SYNTH_LIMIT = 600;
 
 function options() {
@@ -34,7 +36,7 @@ function options() {
     options: {
       audio: { type: 'string' }, offset: string('0'), out: string('blue-dimension.mp4'),
       title: string('Blue Dimension'), subtitle: string('Radio LoRa · Do 00:00–06:00'),
-      size: string('1080p'), fps: string('30'), theme: string('kosmos'), intensity: string('1.4'),
+      size: string('1080p'), format: string('16x9'), fps: string('30'), theme: string('kosmos'), intensity: string('1.4'),
       limit: { type: 'string' }, duration: { type: 'string' }, start: string('0'),
       social: { type: 'boolean' }, 'no-bloom': { type: 'boolean' }, swiftshader: { type: 'boolean' },
       help: { type: 'boolean' },
@@ -51,6 +53,8 @@ function options() {
   };
   if (!SIZES[values.size]) throw new Error('--size: 1080p oder 720p');
   if (!['kosmos', 'neon'].includes(values.theme)) throw new Error('--theme: kosmos oder neon');
+  if (!FORMATS[values.format]) throw new Error('--format: 16x9 oder 9x16');
+  if (values.format === '9x16' && values.theme !== 'kosmos') throw new Error('--format 9x16 gibt es nur mit --theme kosmos');
   const length = values.duration ?? values.limit;
   if (length !== undefined && !(Number(length) > 0)) throw new Error('--duration: positive Zahl');
   return {
@@ -113,10 +117,12 @@ async function main() {
     await page.goto(`http://127.0.0.1:${server.address().port}/render.html`);
     await page.waitForFunction(() => window.klang);
 
-    const [width, height] = SIZES[o.size];
+    const format = FORMATS[o.format];
+    const [long, short] = SIZES[o.size];
+    const [width, height] = format === 'portrait' ? [short, long] : [long, short];
     const { error } = await page.evaluate((c) => window.klang.init(c), {
       notes, width, height, theme: o.theme, bloom: !o['no-bloom'], intensity: o.intensity,
-      title: o.title, subtitle: o.subtitle, quality: 0.95, social: o.social,
+      title: o.title, subtitle: o.subtitle, quality: 0.95, social: o.social, format,
     });
     if (error) throw new Error(error);
 

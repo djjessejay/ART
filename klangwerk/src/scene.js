@@ -1,8 +1,7 @@
 // Deterministisch: frame(score, t) ist eine reine Funktion. Scrubben, Loopen und Offline-Rendern sind damit gratis.
 import { solveLaunch, positionAt } from './ballistics.js';
+import { LAYOUTS } from './layouts.js';
 
-export const WIDTH = 1280;
-export const HEIGHT = 720;
 export const FLIGHT = 0.9;   // Sekunden Vorlauf pro Ball
 export const BOUNCE = 0.35;  // Sekunden Abprall nach dem Treffer
 export const DECAY = 1.4;    // Ausschwingzeit
@@ -12,21 +11,20 @@ const KICK_CHANNEL = 9;      // General MIDI: Kanal 10 = Drums
 const BASS_SPLIT = 48;       // < C3 geht auf die Laserharfe
 const MAX_BARS = 24;
 const HARP_STRINGS = 12;
-const LAUNCHERS = [{ x: 90, y: 620 }, { x: WIDTH - 90, y: 620 }];
 
 export function instrumentFor(note) {
   if (note.channel === KICK_CHANNEL) return 'pulse';
   return note.pitch < BASS_SPLIT ? 'harp' : 'bells';
 }
 
-export function buildScore(notes) {
+export function buildScore(notes, layout = LAYOUTS.landscape) {
   const bellPitches = [...new Set(notes.filter((n) => instrumentFor(n) === 'bells').map((n) => n.pitch))].sort((a, b) => a - b);
   const barCount = Math.min(bellPitches.length, MAX_BARS);
   const barIndex = new Map(bellPitches.map((pitch, i) => [pitch, Math.floor((i * barCount) / bellPitches.length)]));
-  const barWidth = barCount ? Math.min(54, 820 / barCount) : 0;
+  const barWidth = barCount ? Math.min(layout.bars.step, layout.bars.span / barCount) : 0;
   const bars = Array.from({ length: barCount }, (_, i) => ({
-    x: WIDTH / 2 + (i - (barCount - 1) / 2) * barWidth,
-    y: 430 + (i / Math.max(1, barCount - 1)) * 70,
+    x: layout.width / 2 + (i - (barCount - 1) / 2) * barWidth,
+    y: layout.bars.y + (i / Math.max(1, barCount - 1)) * layout.bars.rise,
     width: barWidth * 0.82,
   }));
 
@@ -37,14 +35,14 @@ export function buildScore(notes) {
     if (instrument === 'bells') {
       event.slot = barIndex.get(note.pitch);
       const bar = bars[event.slot];
-      event.from = LAUNCHERS[i % LAUNCHERS.length];
+      event.from = layout.launchers[i % layout.launchers.length];
       event.to = { x: bar.x, y: bar.y };
       event.v0 = solveLaunch(event.from, event.to, FLIGHT);
     }
     return event;
   });
 
-  return { events, bars, launchers: LAUNCHERS, strings: HARP_STRINGS };
+  return { events, bars, launchers: layout.launchers, strings: HARP_STRINGS, layout };
 }
 
 const envelope = (age, velocity) => (velocity / 127) * Math.exp((-4 * age) / DECAY);
