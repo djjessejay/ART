@@ -17,7 +17,24 @@ contract BlueDimensionGenesisTest is Test {
     string constant CURI = "ipfs://bafyMETA/collection.json";
 
     function setUp() public {
-        nft = new BlueDimensionGenesis(owner, 7, BASE, CURI, royalty, 750);
+        nft = new BlueDimensionGenesis(owner, "Blue Dimension Genesis", "BDG", 7, BASE, CURI, royalty, 750);
+    }
+
+    function test_NameAndSymbolComeFromConstructor() public {
+        assertEq(nft.name(), "Blue Dimension Genesis");
+        assertEq(nft.symbol(), "BDG");
+        BlueDimensionGenesis p2v =
+            new BlueDimensionGenesis(owner, "Blue Dimension P2V", "BDP2V", 12, BASE, CURI, royalty, 750);
+        assertEq(p2v.name(), "Blue Dimension P2V");
+        assertEq(p2v.symbol(), "BDP2V");
+        assertEq(p2v.MAX_SUPPLY(), 12);
+    }
+
+    function test_RevertWhen_EmptyNameOrSymbol() public {
+        vm.expectRevert(BlueDimensionGenesis.EmptyName.selector);
+        new BlueDimensionGenesis(owner, "", "BDG", 7, BASE, CURI, royalty, 750);
+        vm.expectRevert(BlueDimensionGenesis.EmptyName.selector);
+        new BlueDimensionGenesis(owner, "Blue Dimension Genesis", "", 7, BASE, CURI, royalty, 750);
     }
 
     function test_Metadata() public {

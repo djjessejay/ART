@@ -75,12 +75,11 @@ pin_genesis() {
   remote_pin bdg-images "$IMAGES_CID"
   remote_pin bdg-metadata "$METADATA_CID"
 
-  cat <<EOF
-
-Genesis fertig. Fuer das Deployment:
-  export METADATA_CID=$METADATA_CID
-  Pruefung: ipfs cat $METADATA_CID/metadata/1.json
-EOF
+  echo
+  echo "Genesis gepinnt. Pruefung: ipfs cat $METADATA_CID/metadata/1.json"
+  echo
+  # Bereitschaftsbericht und fertiger Export-Block fuer Deploy.s.sol (Exit 1, falls etwas blockiert)
+  python3 tools/preflight.py genesis
 }
 
 pin_p2v() {
@@ -121,27 +120,12 @@ pin_p2v() {
   remote_pin bdg-p2v-assets "$ASSETS_CID"
   remote_pin bdg-p2v-metadata "$METADATA_CID"
 
-  # Deploy.s.sol mintet die IDs 1..MINT_COUNT. MINT_COUNT nur ausgeben, wenn die
-  # mintbaren IDs genau dieses Praefix bilden (-1 = Luecke, z. B. 10 hold, 11 mint).
-  read -r max_supply mint_count < <(python3 - <<'PY'
-import json
-t = json.load(open("p2v/collection.json", encoding="utf-8"))["tokens"]
-ids = sorted(x["id"] for x in t if x["status"] == "mint")
-print(len(t), len(ids) if ids == list(range(1, len(ids) + 1)) else -1)
-PY
-)
-  cat <<EOF
-
-P2V fertig. Fuer das Deployment:
-EOF
-  if [[ "$mint_count" -ge 0 ]]; then
-    echo "  export METADATA_CID=$METADATA_CID MAX_SUPPLY=$max_supply MINT_COUNT=$mint_count"
-  else
-    echo "  export METADATA_CID=$METADATA_CID MAX_SUPPLY=$max_supply"
-    echo "  WARNUNG: Die mintbaren IDs sind kein Praefix 1..N. Deploy.s.sol mintet 1..MINT_COUNT,"
-    echo "           daher keinen MINT_COUNT setzen. Freigegebene IDs einzeln mit mint(to, id) minten."
-  fi
-  echo "  Pruefung: ipfs cat $METADATA_CID/metadata/1.json"
+  echo
+  echo "P2V gepinnt. Pruefung: ipfs cat $METADATA_CID/metadata/1.json"
+  echo
+  # Bereitschaftsbericht und fertiger Export-Block fuer Deploy.s.sol (Exit 1, falls etwas blockiert).
+  # Deploy.s.sol mintet die IDs 1..MINT_COUNT; preflight setzt MINT_COUNT nur bei lueckenlosem Praefix.
+  python3 tools/preflight.py p2v
 }
 
 "pin_$stage"

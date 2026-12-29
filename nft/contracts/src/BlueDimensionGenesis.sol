@@ -9,7 +9,10 @@ import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
 /// @title Blue Dimension Genesis
 /// @notice 1/1-Kollektion mit fester Maximalmenge, IPFS-Metadaten und ERC-2981-Royalties.
-/// @dev Sicherheitsmodell:
+/// @dev Derselbe Bytecode dient auch der P2V-Kollektion. Name und Symbol kommen aus dem
+///  Konstruktor und muessen zu `collection.name`/`collection.symbol` im jeweiligen Manifest passen,
+///  weil Marktplaetze `name()` von der Chain lesen.
+///  Sicherheitsmodell:
 ///  - Nur der Owner mintet (kuratierte Drops, kein offener Public Mint, kein Ether im Contract).
 ///  - Ownable2Step verhindert Owner-Transfer an falsche Adressen.
 ///  - baseURI ist bis freezeMetadata() aenderbar, danach unveraenderlich (EIP-4906 Event).
@@ -29,6 +32,7 @@ contract BlueDimensionGenesis is ERC721, ERC2981, Ownable2Step {
     error MetadataIsFrozen();
     error RoyaltyTooHigh(uint96 bps);
     error EmptyURI();
+    error EmptyName();
 
     /// @dev EIP-4906
     event BatchMetadataUpdate(uint256 fromTokenId, uint256 toTokenId);
@@ -37,12 +41,15 @@ contract BlueDimensionGenesis is ERC721, ERC2981, Ownable2Step {
 
     constructor(
         address initialOwner,
+        string memory name_,
+        string memory symbol_,
         uint256 maxSupply_,
         string memory baseURI_,
         string memory contractURI_,
         address royaltyReceiver,
         uint96 royaltyBps
-    ) ERC721("Blue Dimension Genesis", "BDG") Ownable(initialOwner) {
+    ) ERC721(name_, symbol_) Ownable(initialOwner) {
+        if (bytes(name_).length == 0 || bytes(symbol_).length == 0) revert EmptyName();
         if (royaltyBps > MAX_ROYALTY_BPS) revert RoyaltyTooHigh(royaltyBps);
         if (bytes(baseURI_).length == 0 || bytes(contractURI_).length == 0) revert EmptyURI();
         MAX_SUPPLY = maxSupply_;
