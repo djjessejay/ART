@@ -23,6 +23,9 @@ export function encodeMessage(address, args = []) {
   return Buffer.concat([text(address), text(tags), ...data]);
 }
 
+// Ende des Stücks: die am längsten klingende Note, nicht der letzte Einsatz.
+export const scoreEnd = (score) => score.events.reduce((end, e) => Math.max(end, e.time + e.duration), 0);
+
 // Score -> zeitlich sortierte Nachrichten. "launch" kommt FLIGHT Sekunden vor dem Treffer.
 // Typen sind fest: slot, pitch, velocity = int32; Zeiten = float32.
 export function scoreToCues(score, flight, prefix = '/klangwerk') {

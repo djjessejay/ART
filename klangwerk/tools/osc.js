@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { parseMidi } from '../src/midi.js';
 import { demoNotes } from '../src/demo.js';
 import { buildScore, FLIGHT } from '../src/scene.js';
-import { encodeMessage, scoreToCues } from '../src/osc.js';
+import { encodeMessage, scoreEnd, scoreToCues } from '../src/osc.js';
 
 const USAGE = `usage: npm run osc -- [song.mid] [--host 127.0.0.1] [--port 9000] [--delay SEC] [--loop]
   --delay  Zeit bis MIDI-Zeit 0, mindestens ${FLIGHT} (Standard 2)`;
@@ -26,9 +26,10 @@ async function main() {
   if (!(delay >= FLIGHT)) throw new Error(`--delay: mindestens ${FLIGHT}`);
 
   const notes = positionals[0] ? parseMidi(await readFile(positionals[0])).notes : demoNotes();
-  const cues = scoreToCues(buildScore(notes), FLIGHT);
+  const score = buildScore(notes);
+  const cues = scoreToCues(score, FLIGHT);
   if (!cues.length) throw new Error('keine Noten');
-  const length = cues.at(-1).at;
+  const length = scoreEnd(score);
 
   const socket = createSocket('udp4');
   let failed;
