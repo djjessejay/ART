@@ -1,5 +1,6 @@
 // Läuft nur im Render-Browser (tools/render.js). Gleiche Szene wie live, aber ohne Echtzeituhr.
-import { buildScore, frame, WIDTH, HEIGHT, DECAY } from './scene.js';
+import { buildScore, frame, DECAY } from './scene.js';
+import { LAYOUTS } from './layouts.js';
 import { draw } from './render.js';
 import { drawKosmos } from './render-kosmos.js';
 import { createBloom } from './bloom.js';
@@ -7,25 +8,26 @@ import { playNote } from './synth.js';
 
 let job;
 
-async function init({ notes, width, height, theme, bloom, intensity, title, subtitle, quality, social }) {
+async function init({ notes, width, height, theme, bloom, intensity, title, subtitle, quality, social, format }) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  ctx.setTransform(width / WIDTH, 0, 0, height / HEIGHT, 0, 0);
+  const layout = LAYOUTS[format];
+  ctx.setTransform(width / layout.width, 0, 0, height / layout.height, 0, 0);
   const glowCanvas = document.createElement('canvas');
   let glow = null;
   if (bloom && theme === 'kosmos') {
     glow = await createBloom(canvas, glowCanvas);
     if (!glow) return { error: 'WebGPU-Bloom nicht verfügbar (--no-bloom oder --swiftshader verwenden)' };
   }
-  job = { ctx, canvas, glow, glowCanvas, intensity, title, subtitle, quality, social, score: buildScore(notes), render: theme === 'neon' ? draw : drawKosmos };
+  job = { ctx, canvas, glow, glowCanvas, intensity, title, subtitle, quality, social, score: buildScore(notes, layout), render: theme === 'neon' ? draw : drawKosmos };
   return {};
 }
 
 // social: Titel über der Bedienleiste der Player halten (10 % Titel-Sicherheitsrand).
-function drawTitle(ctx, title, subtitle, social) {
-  const baseline = social ? HEIGHT - 128 : HEIGHT - 78;
+function drawTitle(ctx, { width, title: place }, title, subtitle, social) {
+  const baseline = social ? place.social : place.baseline;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.shadowColor = '#3fe0e8';
@@ -33,11 +35,11 @@ function drawTitle(ctx, title, subtitle, social) {
   ctx.fillStyle = '#fff6e0';
   if (title) {
     ctx.font = '600 46px system-ui, sans-serif';
-    ctx.fillText(title, WIDTH / 2, baseline);
+    ctx.fillText(title, width / 2, baseline);
   }
   if (subtitle) {
     ctx.font = '22px system-ui, sans-serif';
-    ctx.fillText(subtitle, WIDTH / 2, baseline + 40);
+    ctx.fillText(subtitle, width / 2, baseline + 40);
   }
   ctx.restore();
 }
@@ -47,7 +49,7 @@ function renderFrame(t) {
   const { ctx, canvas, glow, glowCanvas, score, render } = job;
   const state = frame(score, t);
   render(ctx, score, state, t);
-  drawTitle(ctx, job.title, job.subtitle, job.social);
+  drawTitle(ctx, score.layout, job.title, job.subtitle, job.social);
   if (glow) glow.render(job.intensity * (1 + 0.6 * state.pulse));
   return (glow ? glowCanvas : canvas).toDataURL('image/jpeg', job.quality).split(',')[1];
 }

@@ -1,19 +1,18 @@
 // Theme "Kosmos": gleiche Physik und gleiche Trefferpunkte wie render.js, anderes Bühnenbild.
 // Glühen über additive Doppelstriche statt shadowBlur, das hält die Bildrate stabil.
-import { WIDTH, HEIGHT } from './scene.js';
 import { drawGlints } from './glints.js';
 import { hexCenters, metatronNodes, seeded } from './geometry.js';
 
 const C = { bg: '#070a1c', gold: '#ffd27a', cyan: '#3fe0e8', violet: '#b86bff', white: '#fff6e0' };
-const AXIS = 240;
 const TAU = Math.PI * 2;
 
 const random = seeded(975);
-const STARS = Array.from({ length: 380 }, () => ({ x: random() * WIDTH, y: random() * HEIGHT, r: 0.4 + random() ** 3 * 2, p: random() * TAU }));
+// Positionen als Anteile, damit sie jedes Format füllen.
+const STARS = Array.from({ length: 380 }, () => ({ x: random(), y: random(), r: 0.4 + random() ** 3 * 2, p: random() * TAU }));
 const DUST = Array.from({ length: 420 }, (_, i) => ({ arm: i % 3, d: random() ** 0.7, j: random() - 0.5 }));
 const FLOWER = hexCenters(3, 30);
 const NODES = metatronNodes(78);
-const NEBULAE = [[220, 640, 330, '120,40,140'], [1000, 90, 360, '20,110,130'], [1180, 560, 280, '110,30,90'], [640, 240, 420, '90,70,30']];
+const NEBULAE = [[0.17, 0.89, 330, '120,40,140'], [0.78, 0.12, 360, '20,110,130'], [0.92, 0.78, 280, '110,30,90']];
 const TICKS = Array.from({ length: 160 }, () => 0.2 + random() ** 2);
 
 export function drawKosmos(ctx, score, state, t) {
@@ -21,17 +20,19 @@ export function drawKosmos(ctx, score, state, t) {
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
   ctx.fillStyle = C.bg;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const { layout } = score;
+  const { width, height, center, metatrons, galaxies } = layout;
+  ctx.fillRect(0, 0, width, height);
   ctx.globalCompositeOperation = 'lighter';
 
-  drawNebulae(ctx);
-  drawStars(ctx, t);
-  drawGalaxy(ctx, 1140, 120, t, state.pulse);
-  drawGalaxy(ctx, 140, 560, -t, state.pulse);
-  drawAxis(ctx, state, t);
-  drawMetatron(ctx, 265, AXIS, t * 0.15, C.cyan, side(state.strings, 0));
-  drawMetatron(ctx, WIDTH - 265, AXIS, -t * 0.15, C.violet, side(state.strings, 1));
-  drawMandala(ctx, WIDTH / 2, AXIS, t, state.pulse);
+  drawNebulae(ctx, layout);
+  drawStars(ctx, layout, t);
+  drawGalaxy(ctx, galaxies[0].x, galaxies[0].y, t, state.pulse);
+  drawGalaxy(ctx, galaxies[1].x, galaxies[1].y, -t, state.pulse);
+  drawAxis(ctx, layout, state, t);
+  drawMetatron(ctx, metatrons[0].x, metatrons[0].y, t * 0.15, C.cyan, side(state.strings, 0));
+  drawMetatron(ctx, metatrons[1].x, metatrons[1].y, -t * 0.15, C.violet, side(state.strings, 1));
+  drawMandala(ctx, center.x, center.y, t, state.pulse);
 
   score.bars.forEach((bar, i) => drawCrystal(ctx, bar, state.bars[i], i % 2 ? C.violet : C.cyan));
   score.launchers.forEach((l, i) => {
@@ -77,9 +78,10 @@ function dot(ctx, x, y, r, color, alpha) {
   ctx.fill();
 }
 
-function drawNebulae(ctx) {
+function drawNebulae(ctx, { width, height, center }) {
   ctx.globalAlpha = 1;
-  for (const [x, y, r, rgb] of NEBULAE) {
+  const clouds = [...NEBULAE.map(([x, y, r, rgb]) => [x * width, y * height, r, rgb]), [center.x, center.y, 420, '90,70,30']];
+  for (const [x, y, r, rgb] of clouds) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, `rgba(${rgb},0.28)`);
     g.addColorStop(1, `rgba(${rgb},0)`);
@@ -88,8 +90,8 @@ function drawNebulae(ctx) {
   }
 }
 
-function drawStars(ctx, t) {
-  for (const s of STARS) dot(ctx, s.x, s.y, s.r, C.white, 0.35 + 0.3 * Math.sin(t * 1.3 + s.p));
+function drawStars(ctx, { width, height }, t) {
+  for (const s of STARS) dot(ctx, s.x * width, s.y * height, s.r, C.white, 0.35 + 0.3 * Math.sin(t * 1.3 + s.p));
 }
 
 function drawGalaxy(ctx, cx, cy, t, pulse) {
@@ -103,23 +105,24 @@ function drawGalaxy(ctx, cx, cy, t, pulse) {
 }
 
 // Wellenachse: jede Harfensaite ist eine Teilschwingung, ihre Hüllkurve die Amplitude.
-function drawAxis(ctx, state, t) {
+function drawAxis(ctx, { width, center }, state, t) {
+  const axis = center.y;
   glowStroke(ctx, C.white, 0.5 + 0.5 * state.pulse, () => {
-    ctx.moveTo(0, AXIS);
-    ctx.lineTo(WIDTH, AXIS);
+    ctx.moveTo(0, axis);
+    ctx.lineTo(width, axis);
   });
   const level = Math.max(state.pulse, ...state.strings, ...state.bars);
   glowStroke(ctx, C.gold, 0.7, () => TICKS.forEach((h, i) => {
-    const x = i * (WIDTH / TICKS.length) + 4;
+    const x = i * (width / TICKS.length) + 4;
     const a = h * (3 + 34 * level * Math.abs(Math.sin(i * 0.7 + t * 9)));
-    ctx.moveTo(x, AXIS - a);
-    ctx.lineTo(x, AXIS + a);
+    ctx.moveTo(x, axis - a);
+    ctx.lineTo(x, axis + a);
   }));
   state.strings.forEach((e, i) => {
     const amp = 5 + 90 * e;
     glowStroke(ctx, i < state.strings.length / 2 ? C.cyan : C.violet, 0.2 + 0.8 * Math.min(1, e * 2), () => {
-      for (let x = 0; x <= WIDTH; x += 8) {
-        const y = AXIS + amp * Math.sin((x / WIDTH) * Math.PI) * Math.sin(x * (0.012 + i * 0.0021) + t * (2 + i * 0.35));
+      for (let x = 0; x <= width; x += 8) {
+        const y = axis + amp * Math.sin((x / width) * Math.PI) * Math.sin(x * (0.012 + i * 0.0021) + t * (2 + i * 0.35));
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
