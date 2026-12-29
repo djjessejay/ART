@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "pillow==12.3.0"  # Version gepinnt: Median-Cut-Palette muss bitgleich bleiben
-      - name: Werkzeuge testen (preflight, verify_deploy: Gates, Konstanten, Deploy-Variablen, Runbook-Snippets)
+      - name: Werkzeuge testen (preflight und verify_deploy, Konstanten, Runbook-Snippets)
         run: python -m unittest discover -s tools -p "test_*.py" -v
       - name: Analyse reproduzierbar
         run: |

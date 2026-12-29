@@ -427,6 +427,14 @@ class RepoConsistency(unittest.TestCase):
         self.assertIn("--chain-id", mk)
         self.assertNotRegex(mk, r"--rpc-url \$\((RPC|ETH)", "RPC-URL gehoert nicht in argv")
 
+    def test_workflow_step_names_are_valid_yaml_scalars(self):
+        """Ein ': ' in einem unquotierten Namen macht die ganze Workflow-Datei ungueltig (kein Job laeuft)."""
+        for n, line in enumerate(self.read("../.github/workflows/nft.yml").splitlines(), 1):
+            m = re.match(r"\s*- name: (.*)$", line)
+            if m and not m.group(1).startswith(('"', "'")):
+                self.assertNotIn(": ", m.group(1), f"nft.yml Zeile {n}: ': ' im unquotierten Namen")
+                self.assertNotIn(" #", m.group(1), f"nft.yml Zeile {n}: ' #' beginnt einen Kommentar")
+
     def test_ci_runs_all_tool_tests_and_the_local_e2e(self):
         wf = self.read("../.github/workflows/nft.yml")
         self.assertRegex(wf, r'unittest discover -s tools -p "test_\*\.py"')

@@ -125,6 +125,6 @@ Sicherheitsregeln:
 | EVM-Smoke-Test (15 Faelle: Mint, ID-Grenzen, Doppel-Mint, Zugriff, Royalty, Interfaces, Freeze, 2-Step-Owner) | 15/15 bestanden |
 | Foundry-Suite `contracts/test` inkl. Fuzz (1024 Runs): 13 Contract-Tests, dazu `Deploy.t.sol` mit acht Szenarien (P2V mit zwoelf IDs, Genesis mit reservierten IDs, Platzhalter-Adresse, MINT_COUNT-Grenzen, Royalty-Obergrenze) | laeuft in CI (`.github/workflows/nft.yml`) |
 | `tools/test_preflight.py` (26 Tests: Gates, Konstanten gegen Build-Skripte und Contract, Variablen von `Deploy.s.sol`, veraltete Exporte, die `forge`-Snippets aus `DEPLOY.md` mit Forge-Attrappe) | laeuft in CI, Job `metadata` |
-| `tools/test_verify_deploy.py` (35 Tests: Pruefungen gegen eine nachgebildete Kette, Parser gegen aufgezeichnete `cast`-Ausgaben, RPC-URL nie in argv oder Meldungen, Konstanten gegen Contract und Foundry-Test) | laeuft in CI, Job `metadata` |
+| `tools/test_verify_deploy.py` (36 Tests: Pruefungen gegen eine nachgebildete Kette, Parser gegen aufgezeichnete `cast`-Ausgaben, RPC-URL nie in argv oder Meldungen, Konstanten gegen Contract und Foundry-Test) | laeuft in CI, Job `metadata` |
 | `tools/e2e_local.sh`: beide Kollektionen per `Deploy.s.sol` auf anvil deployen, mit `verify_deploy` pruefen, Fehlerfaelle (gemintete reservierte ID, falsche Chain-ID, falsches Manifest, offener Owner-Wechsel) | laeuft in CI, Job `contracts`; lokal einmal mit Foundry 1.5.1 bestanden |
 | `build_metadata.py --strict` | schlaegt erwartungsgemaess fehl, bis CID und Royalty-Empfaenger gesetzt sind |
