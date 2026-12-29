@@ -57,6 +57,8 @@ class Report:
     infos: list[str] = field(default_factory=list)
     env: dict[str, str] = field(default_factory=dict)  # fehlende Werte fehlen hier
     open_env: list[str] = field(default_factory=list)  # Variablen, die der Nutzer setzen muss
+    mint: list[int] = field(default_factory=list)  # IDs mit Status mint (sortiert)
+    hold: list[int] = field(default_factory=list)  # reservierte IDs (Status hold, sortiert)
 
     @property
     def ready(self) -> bool:
@@ -133,6 +135,7 @@ def check(key: str, root: Path = ROOT) -> Report:
                     f"{c.get('accepted_on')}): {c.get('item')}"
                 )
     mint, hold = sorted(mint), sorted(hold)
+    rep.mint, rep.hold = mint, hold
     all_ids = sorted(mint + hold)
     if len(set(all_ids)) != len(all_ids):
         rep.blockers.append(f"doppelte Token-IDs in mint/hold: {all_ids}")

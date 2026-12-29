@@ -88,7 +88,7 @@ Contract `contracts/src/BlueDimensionGenesis.sol`:
 
 ## 5. Pipeline
 
-Den Weg bis zum Mainnet beschreibt [DEPLOY.md](DEPLOY.md) (Gates pro Schritt, Verifikation, Ownership, Freeze, Fehlerbilder).
+Den Weg bis zum Mainnet beschreibt [DEPLOY.md](DEPLOY.md) (Gates pro Schritt, Probelauf auf anvil, Verifikation, Ownership, Freeze, Fehlerbilder).
 
 ```bash
 cd nft
@@ -96,13 +96,16 @@ make analyze            # Bildanalyse
 make retouch            # Wave-II-Retusche (opencv-python-headless)
 make metadata           # Assets + Metadaten mit Platzhalter-CID (Review)
 make test               # forge test (Unit, Fuzz, Deploy-Skript)
-make test-tools         # Tests von tools/preflight.py (nur Standardbibliothek)
+make test-tools         # Tests von tools/preflight.py und tools/verify_deploy.py (nur Standardbibliothek)
+make e2e-local          # Probelauf: Deploy-Skript, preflight, verify_deploy auf lokaler anvil-Kette (ohne Schluessel)
 make preflight          # Bereitschaftsbericht beider Kollektionen + Export-Block fuer Deploy.s.sol
 make pin                # Kubo lokal, beide Kollektionen: cids.json und p2v/cids.json
 make pin-genesis        # nur Genesis: IMAGES_CID, dann METADATA_CID
 make pin-p2v            # nur P2V: ASSETS_CID, dann METADATA_CID (node + three + playwright)
 export OWNER=0x...  MINT_TO=0x...
 make deploy-testnet COLLECTION=p2v   # Base Sepolia, Ledger; Name, CID, Menge, Royalty aus preflight
+export ETH_RPC_URL=$BASE_SEPOLIA_RPC_URL
+make verify-deploy COLLECTION=p2v NFT=0x... ARGS="--minted all --holder $MINT_TO"   # nur lesend: Chain, Name, Royalty, CID, reservierte IDs
 ```
 
 Mainnet erst nach: `make metadata-strict` gruen, Testnet-Mint auf Marktplatz-Testumgebung visuell geprueft, Freeze bewusst ausgefuehrt.
@@ -122,4 +125,6 @@ Sicherheitsregeln:
 | EVM-Smoke-Test (15 Faelle: Mint, ID-Grenzen, Doppel-Mint, Zugriff, Royalty, Interfaces, Freeze, 2-Step-Owner) | 15/15 bestanden |
 | Foundry-Suite `contracts/test` inkl. Fuzz (1024 Runs): 13 Contract-Tests, dazu `Deploy.t.sol` mit acht Szenarien (P2V mit zwoelf IDs, Genesis mit reservierten IDs, Platzhalter-Adresse, MINT_COUNT-Grenzen, Royalty-Obergrenze) | laeuft in CI (`.github/workflows/nft.yml`) |
 | `tools/test_preflight.py` (26 Tests: Gates, Konstanten gegen Build-Skripte und Contract, Variablen von `Deploy.s.sol`, veraltete Exporte, die `forge`-Snippets aus `DEPLOY.md` mit Forge-Attrappe) | laeuft in CI, Job `metadata` |
+| `tools/test_verify_deploy.py` (35 Tests: Pruefungen gegen eine nachgebildete Kette, Parser gegen aufgezeichnete `cast`-Ausgaben, RPC-URL nie in argv oder Meldungen, Konstanten gegen Contract und Foundry-Test) | laeuft in CI, Job `metadata` |
+| `tools/e2e_local.sh`: beide Kollektionen per `Deploy.s.sol` auf anvil deployen, mit `verify_deploy` pruefen, Fehlerfaelle (gemintete reservierte ID, falsche Chain-ID, falsches Manifest, offener Owner-Wechsel) | laeuft in CI, Job `contracts`; lokal einmal mit Foundry 1.5.1 bestanden |
 | `build_metadata.py --strict` | schlaegt erwartungsgemaess fehl, bis CID und Royalty-Empfaenger gesetzt sind |

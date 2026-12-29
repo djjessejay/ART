@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "pillow==12.3.0"  # Version gepinnt: Median-Cut-Palette muss bitgleich bleiben
-      - name: Preflight-Logik testen (Gates, Konstanten, Deploy-Variablen)
-        run: python -m unittest discover -s tools -p "test_preflight.py" -v
+      - name: Werkzeuge testen (preflight, verify_deploy: Gates, Konstanten, Deploy-Variablen, Runbook-Snippets)
+        run: python -m unittest discover -s tools -p "test_*.py" -v
       - name: Analyse reproduzierbar
         run: |
           python tools/analyze.py
@@ -62,3 +62,5 @@ jobs:
           git clone --depth 1 --branch v1.9.4 https://github.com/foundry-rs/forge-std.git lib/forge-std
       - run: forge build --sizes
       - run: forge test -vv
+      - name: Lokaler Ende-zu-Ende-Lauf (anvil, Deploy-Skript, preflight, verify_deploy)
+        run: bash ../tools/e2e_local.sh
