@@ -5,6 +5,8 @@ import {Test} from "forge-std/Test.sol";
 import {BlueDimensionGenesis} from "../src/BlueDimensionGenesis.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IERC721Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
+import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
+import {IERC2981} from "@openzeppelin/contracts/interfaces/IERC2981.sol";
 
 contract BlueDimensionGenesisTest is Test {
     BlueDimensionGenesis nft;
@@ -106,6 +108,14 @@ contract BlueDimensionGenesisTest is Test {
         assertTrue(nft.supportsInterface(0x80ac58cd)); // ERC-721
         assertTrue(nft.supportsInterface(0x2a55205a)); // ERC-2981
         assertTrue(nft.supportsInterface(0x49064906)); // EIP-4906
+    }
+
+    /// tools/verify_deploy.py nutzt dieselben Konstanten (ERC-165-IDs und den Revert-Selector von ownerOf
+    /// bei nicht gemintetem Token). tools/test_verify_deploy.py prueft, dass die Werte hier stehen.
+    function test_VerifierConstants() public pure {
+        assertTrue(type(IERC721).interfaceId == bytes4(0x80ac58cd));
+        assertTrue(type(IERC2981).interfaceId == bytes4(0x2a55205a));
+        assertTrue(IERC721Errors.ERC721NonexistentToken.selector == bytes4(0x7e273289));
     }
 
     function test_TwoStepOwnership() public {
