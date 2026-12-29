@@ -134,25 +134,10 @@
       "id": 8,
       "status": "hold",
       "wave": 2,
-      "original": "00-neon-drive.jpg",
-      "source": "00-neon-drive.png",
+      "source": "11-neon-drive-v2.png",
       "image": "8.png",
-      "retouch": [
-        {
-          "op": "inpaint",
-          "center": [
-            730,
-            754
-          ],
-          "axes": [
-            46,
-            16
-          ],
-          "radius": 9
-        }
-      ],
       "name": "Neon Drive",
-      "description": "Ein Coupé gleitet durch Spektralwellen, Lautsprecher links und rechts, Funkenregen in Cyan und Magenta. Der Bass wird sichtbar.",
+      "description": "Ein markenloses Coupé zwischen Lautsprecherwänden, links Cyan, rechts Magenta, Funkenregen und Spektralwellen. Der Bass wird sichtbar.",
       "attributes": {
         "Series": "Neon Rails",
         "Style": "Cinematic Neon",
@@ -161,11 +146,12 @@
       },
       "clearance": [
         {
-          "item": "Hersteller-Emblem auf der Motorhaube entfernt",
-          "state": "done"
+          "item": "Front ohne Emblem, Kuehlergrill oder Herstellerform (Neufassung v2)",
+          "state": "done",
+          "note": "Sichtpruefung, keine rechtliche Pruefung. Ersetzt die retuschierte Erstfassung, deren Grill- und Karosserieform einem Serienmodell entsprach (siehe Eintrag Neon Drive Erstfassung)."
         },
         {
-          "item": "Kuehlergrill- und Karosserieform entspricht weiterhin einem Serienmodell (Design-/Ausstattungsschutz). Front generisch neu generieren oder anwaltlich freigeben",
+          "item": "Canva-Nutzungsbedingungen fuer NFT-Nutzung KI-generierter Inhalte pruefen",
           "state": "open"
         }
       ]
@@ -230,6 +216,28 @@
       "source": "10-twodivision-banner.png",
       "name": "TwoDivision & @R† Banner",
       "reason": "Wird als Collection-Banner (contractURI) verwendet, nicht als Token."
+    },
+    {
+      "id": 0,
+      "status": "exclude",
+      "original": "00-neon-drive.jpg",
+      "source": "00-neon-drive.png",
+      "retouch": [
+        {
+          "op": "inpaint",
+          "center": [
+            730,
+            754
+          ],
+          "axes": [
+            46,
+            16
+          ],
+          "radius": 9
+        }
+      ],
+      "name": "Neon Drive (Erstfassung)",
+      "reason": "Emblem per Inpainting entfernt, Kuehlergrill und Karosserie entsprechen aber weiterhin einem Serienmodell (Design-/Ausstattungsschutz). Ersetzt durch die markenlose Neufassung v2 als Token 8. Retusche bleibt reproduzierbar (make retouch) und dokumentiert."
     }
   ]
 }
