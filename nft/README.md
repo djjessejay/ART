@@ -57,8 +57,8 @@ Freigabe-Gate: Jedes Werk fuehrt in `collection.json` eine `clearance`-Liste. `b
 Offene Punkte:
 
 1. Neon Drive: Nutzungsbedingungen von Canva fuer die NFT-Nutzung KI-generierter Inhalte pruefen. Der Punkt Front (Emblem, Grill, Herstellerform) ist per Sichtpruefung der Neufassung auf `done`, das ist keine rechtliche Pruefung.
-2. 97.5: Nutzungsbedingungen des Bildgenerators pruefen (kommerzielle Nutzung, Entfernen des Wasserzeichens). Das sichtbare Zeichen laesst sich bei Gemini Notebook nur mit Pro oder Ultra abschalten, Befund und Quellen in `clearance/wave2.md`.
-3. 97.5: Schriftliche Freigabe von Radio LoRa fuer LR-Kuerzel und Frequenz. Entwurf der Anfrage und Befund zum Generator: `clearance/wave2.md`.
+2. 97.5: Nutzungsbedingungen und Wasserzeichen des Bildgenerators. Erledigt, Plan Google AI Pro, Lesebefund in `clearance/wave2.md` (keine Rechtsberatung).
+3. 97.5 (einziger offener Punkt): Schriftliche Freigabe von Radio LoRa fuer LR-Kuerzel und Frequenz. Entwurf der Anfrage und Befund zum Generator: `clearance/wave2.md`.
 
 Release-Ablauf: Punkte auf `done`, Status auf `mint`, `make metadata-strict`, `make pin`, dann `setBaseURI(ipfs://<neue METADATA_CID>/metadata/)` und `mint(<to>, 8|9)`. `freezeMetadata()` erst nach Wave II ausfuehren, sonst sind die IDs 8 und 9 ohne Metadaten eingefroren.
 

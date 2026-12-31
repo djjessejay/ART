@@ -1,6 +1,6 @@
 # Wave II: Freigabestand und Vorlagen
 
-Stand: 2026-12-29. Die Werkzeuge setzen keinen Freigabepunkt selbst auf `done` oder `accepted`. Jede Änderung ist eine Eintragung in `collection.json` durch die verantwortliche Person. Dieses Dokument ist keine Rechtsberatung.
+Stand: 2026-12-31. Die Werkzeuge setzen keinen Freigabepunkt selbst auf `done` oder `accepted`. Jede Änderung ist eine Eintragung in `collection.json` durch die verantwortliche Person. Dieses Dokument ist keine Rechtsberatung.
 
 ## Token 8: Neon Drive
 
@@ -18,21 +18,34 @@ Zwei Wege, den offenen Punkt zu schliessen:
 
 ## Token 9: 97.5
 
-### Punkt 1: Bildgenerator, Wasserzeichen
+Zustand der Freigabepunkte:
 
-Das Bild trug das sichtbare Zeichen "© Gemini Notebook" (Gemini Notebook, früher NotebookLM). Die Retusche (`tools/retouch.py`, `pattern_patch`) entfernt dieses Zeichen. Befund aus der Google-Hilfe, abgerufen am 2026-12-29:
+| Punkt | Zustand |
+|---|---|
+| Wasserzeichen des Generators entfernt | done |
+| Sichtbares Wasserzeichen: Plan des Bildgenerators erlaubt das Abschalten | done |
+| Google-Nutzungsbedingungen und Prohibited Use Policy für kommerzielle Nutzung erzeugter Bilder gelesen | done |
+| Schriftliche Freigabe von Radio LoRa für LR-Kürzel und Frequenz 97.5 | open |
 
-- Plantabelle, Zeile "Watermark Removal": Gemini Notebook ohne Plan Nein, mit Google AI Plus Nein, mit Pro und Ultra Ja. Quelle: https://support.google.com/gemininotebook/answer/16213268
-- Dieselbe Seite: Das sichtbare Zeichen können berechtigte Nutzer mit Google AI Pro und Ultra über den Schalter "Visible watermarking" im Profilmenü steuern. In Indien, Südkorea und Vietnam wird es automatisch gesetzt.
-- Alle Ausgaben tragen zusätzlich ein unsichtbares SynthID-Wasserzeichen. Die Retusche entfernt es nicht und soll es nicht entfernen.
-- Für private Konten gelten die Google-Nutzungsbedingungen (https://policies.google.com/terms). Google beansprucht kein Eigentum am erzeugten Inhalt. Quelle: https://support.google.com/gemininotebook/answer/16179536
-- Nicht gelesen: die Google-Nutzungsbedingungen selbst und die Richtlinie zur verbotenen Nutzung. Zur kommerziellen Nutzung steht auf den beiden Hilfeseiten nichts. Daraus folgt weder Erlaubnis noch Verbot.
+### Punkt 1: Bildgenerator, Wasserzeichen und Nutzungsbedingungen (erledigt)
 
-Was daraus für die Entscheidung folgt:
+Das Bild trug das sichtbare Zeichen "© Gemini Notebook" (Gemini Notebook, früher NotebookLM). Die Retusche (`tools/retouch.py`, `pattern_patch`) entfernt dieses Zeichen. Das Bild entstand laut Rechteinhaber mit Google AI Pro (Angabe vom 2026-12-31).
 
-1. Zu klären ist, mit welchem Plan das Bild entstand. Bei Pro oder Ultra hätte das Zeichen ohnehin abgeschaltet werden können, die Retusche liefert dann dasselbe Ergebnis wie der Schalter.
-2. Bei Free oder Plus ist das Zeichen ein Merkmal, das Google dem Plan vorenthält. Die Retusche umgeht es dann. Sauberer wäre, das Bild mit einem Pro- oder Ultra-Konto und abgeschaltetem Zeichen neu zu erzeugen oder das Zeichen im Bild zu lassen.
-3. Die Google-Nutzungsbedingungen sind vor einer Freigabe selbst zu lesen, insbesondere der Abschnitt zu erzeugten Inhalten und die Richtlinie zur verbotenen Nutzung.
+Wasserzeichen. Google-Hilfe, gelesen am 2026-12-31 (https://support.google.com/gemininotebook/answer/16213268):
+
+- Plantabelle, Zeile "Watermark Removal": ohne Plan Nein, Plus Nein, Pro Ja, Ultra Ja.
+- Das sichtbare Zeichen können berechtigte Nutzer mit Pro und Ultra über den Schalter "Visible watermarking" im Profilmenü abschalten. In Indien, Südkorea und Vietnam wird es automatisch gesetzt.
+- Mit Pro hätte das Zeichen also beim Erzeugen abgeschaltet werden können. Die Retusche liefert dasselbe Ergebnis wie der Schalter.
+- Alle Ausgaben tragen zusätzlich ein unsichtbares SynthID-Wasserzeichen. Es bleibt im Bild. Die Retusche entfernt es nicht und soll es nicht entfernen.
+
+Nutzungsbedingungen. Gelesen am 2026-12-31, keine Rechtsberatung:
+
+- Google Terms of Service, Stand 2026-07-30 (https://policies.google.com/terms): "Some of our services allow you to generate original content. Google won't claim ownership over that content." Ein Verbot der kommerziellen Nutzung erzeugter Inhalte steht nicht darin. Dieselben Bedingungen gelten für Privatpersonen und für geschäftliche Nutzer.
+- Beschränkungen in "Don't abuse our services": AI-generierte Inhalte nicht zum Entwickeln von ML-Modellen verwenden, die Dienste nicht nutzen, um Rechte anderer zu verletzen (hier der Radio-LoRa-Punkt unten), und niemanden glauben machen, ein generativer Inhalt stamme von einem Menschen. Die KI-Kennzeichnung steht in jedem Token (`properties.ai_disclosure`, Trait `Creation`) und muss bleiben.
+- Generative AI Prohibited Use Policy (https://policies.google.com/terms/generative-ai/use-policy): keine Einschränkung zur kommerziellen Nutzung. Ab 2027-01-05 gilt eine neue Fassung (Vorschau: https://policies.google.com/terms/generative-ai/use-policy/update). Der Punkt zur Herkunft lautet dann nur noch "Misrepresenting the provenance of generated content", der bisherige Zusatz "by claiming it was created solely by a human, in order to deceive" entfällt. Für Token 9 heisst das: Die Kennzeichnung als KI-gestützt bleibt in den Metadaten, im README und im Beschrieb des Werks.
+- Die Generative AI Additional Terms of Service gelten seit 2024-05-22 nicht mehr, ausser für Geschäftspartner mit unterschriebenem Vertrag.
+
+Offen bleibt, was keine Bedingung klären kann: ob an rein maschinell erzeugten Inhalten in der Schweiz oder der EU Urheberrecht besteht (siehe README, Abschnitt 2).
 
 ### Punkt 2: Radio LoRa, LR-Kürzel und Frequenz 97.5
 
