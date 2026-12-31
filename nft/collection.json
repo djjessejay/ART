@@ -194,8 +194,14 @@
           "state": "done"
         },
         {
-          "item": "Nutzungsbedingungen des Bildgenerators fuer kommerzielle Nutzung und Wasserzeichen-Entfernung pruefen",
-          "state": "open"
+          "item": "Sichtbares Wasserzeichen: Plan des Bildgenerators erlaubt das Abschalten",
+          "state": "done",
+          "note": "Rechteinhaber nennt Google AI Pro (Angabe vom 2026-12-31). Laut Google-Hilfe (support.google.com/gemininotebook/answer/16213268, gelesen 2026-12-31) koennen Pro und Ultra das sichtbare Zeichen ueber den Schalter Visible watermarking abschalten, ausser bei Wohnsitz in Indien, Suedkorea oder Vietnam. Die Retusche liefert dasselbe Ergebnis wie der Schalter. Das unsichtbare SynthID-Zeichen bleibt im Bild."
+        },
+        {
+          "item": "Google-Nutzungsbedingungen und Prohibited Use Policy fuer kommerzielle Nutzung erzeugter Bilder gelesen",
+          "state": "done",
+          "note": "Lesebefund vom 2026-12-31, keine Rechtsberatung. Google Terms of Service (Stand 2026-07-30): Google beansprucht kein Eigentum an erzeugten Inhalten, ein Verbot kommerzieller Nutzung steht nicht darin. Beschraenkungen: erzeugte Inhalte nicht zum Entwickeln von ML-Modellen verwenden, keine Verletzung fremder Rechte (siehe Radio-LoRa-Punkt), nicht als von Menschen erstellt ausgeben. Die Prohibited Use Policy verschaerft ab 2027-01-05 den Punkt Herkunft (Misrepresenting the provenance of generated content, ohne den bisherigen Zusatz solely by a human, in order to deceive). Die KI-Kennzeichnung steht in jedem Token (properties.ai_disclosure, Trait Creation) und muss bleiben. Die Gemini-Notebook-Hilfeseiten und die Generative AI Additional Terms (seit 2024-05-22 nicht mehr anwendbar) enthalten nichts Weiteres dazu."
         },
         {
           "item": "Schriftliche Freigabe von Radio LoRa fuer LR-Kuerzel und Frequenz 97.5",
