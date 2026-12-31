@@ -152,7 +152,8 @@
         },
         {
           "item": "Canva-Nutzungsbedingungen fuer NFT-Nutzung KI-generierter Inhalte pruefen",
-          "state": "open"
+          "state": "done",
+          "note": "Lesebefund vom 2026-12-31, keine Rechtsberatung. Gelesen: Canva AI Product Terms (Stand 2026-11-30), Terms of Use (gueltig ab 2026-12-11), Acceptable Use Policy (Stand 2025-08-07), Feature-Specific Terms (Stand 2026-12-04). AI Product Terms 2b: Der Output gehoert dem Nutzer, ausser er aendert oder enthaelt Licensed Content aus der Canva-Bibliothek. 2d: Nutzung fuer jeden rechtmaessigen Zweck auf eigenes Risiko, andere Nutzer koennen aehnlichen Output erhalten. NFT, Blockchain und Weiterverkauf von Output kommen in keinem der vier Dokumente vor. Auflagen (1b): Herkunftsangaben wie Metadaten, Wasserzeichen und Labels nicht entfernen oder veraendern, den Output nicht als von Menschen erstellt ausgeben, ihn nicht zum Training von Modellen verwenden. Die Quelle traegt eine C2PA-Herkunftsangabe, EXIF Artist AI generated und das XMP-Feld Canva:AI-generation-source GENERATE_IMAGE. prepare_assets.py uebernimmt die Datei fuer Token 8 byteweise (Operation copy), tools/test_manifests.py haelt das fest. Nicht geprueft: ob fuer das Canva-Konto ein eigener Subscription Agreement gilt, der die AI Product Terms ersetzt, und ob an rein maschinell erzeugten Inhalten Urheberrecht besteht (siehe README, Abschnitt 2)."
         }
       ]
     },

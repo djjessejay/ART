@@ -43,7 +43,7 @@ Visuelle Lesart:
 
 Neon Drive (ID 8) und 97.5 (ID 9) sind im Contract reserviert (`MAX_SUPPLY = 9`), werden beim Deploy aber nicht gemintet (`MINT_COUNT = 7`).
 
-Neon Drive (ID 8) nutzt die markenlose Neufassung `11-neon-drive-v2.png`, dasselbe Bild wie der P2V-Zwilling (P2V-Token 10). Die retuschierte Erstfassung bleibt als `exclude` im Manifest, weil Kuehlergrill und Karosserie weiterhin einem Serienmodell entsprachen. `tools/test_manifests.py` prueft, dass Genesis und P2V fuer jeden Zwilling dieselbe Quelle verwenden.
+Neon Drive (ID 8) nutzt die markenlose Neufassung `11-neon-drive-v2.png`, dasselbe Bild wie der P2V-Zwilling (P2V-Token 10). Die retuschierte Erstfassung bleibt als `exclude` im Manifest, weil Kuehlergrill und Karosserie weiterhin einem Serienmodell entsprachen. `tools/test_manifests.py` prueft, dass Genesis und P2V fuer jeden Zwilling dieselbe Quelle verwenden und dass Quellen mit C2PA-Herkunftsangabe unveraendert uebernommen werden.
 
 Retusche (`tools/retouch.py`, deterministisch, Originale bleiben unveraendert):
 
@@ -56,9 +56,9 @@ Freigabe-Gate: Jedes Werk fuehrt in `collection.json` eine `clearance`-Liste. `b
 
 Offene Punkte:
 
-1. Neon Drive: Nutzungsbedingungen von Canva fuer die NFT-Nutzung KI-generierter Inhalte pruefen. Der Punkt Front (Emblem, Grill, Herstellerform) ist per Sichtpruefung der Neufassung auf `done`, das ist keine rechtliche Pruefung.
+1. Neon Drive: Nutzungsbedingungen von Canva. Erledigt, Lesebefund in `clearance/wave2.md` (keine Rechtsberatung). Auflage: Die Herkunftsangaben der Quelle bleiben erhalten, Token 8 wird deshalb nur per `copy` aufbereitet. Der Punkt Front (Emblem, Grill, Herstellerform) ist per Sichtpruefung der Neufassung auf `done`, das ist keine rechtliche Pruefung. Token 8 hat damit keinen offenen Freigabepunkt mehr.
 2. 97.5: Nutzungsbedingungen und Wasserzeichen des Bildgenerators. Erledigt, Plan Google AI Pro, Lesebefund in `clearance/wave2.md` (keine Rechtsberatung).
-3. 97.5 (einziger offener Punkt): Schriftliche Freigabe von Radio LoRa fuer LR-Kuerzel und Frequenz. Entwurf der Anfrage und Befund zum Generator: `clearance/wave2.md`.
+3. 97.5 (einziger offener Punkt von Wave II): Schriftliche Freigabe von Radio LoRa fuer LR-Kuerzel und Frequenz. Entwurf der Anfrage und Befund zum Generator: `clearance/wave2.md`.
 
 Release-Ablauf: Punkte auf `done`, Status auf `mint`, `make metadata-strict`, `make pin`, dann `setBaseURI(ipfs://<neue METADATA_CID>/metadata/)` und `mint(<to>, 8|9)`. `freezeMetadata()` erst nach Wave II ausfuehren, sonst sind die IDs 8 und 9 ohne Metadaten eingefroren.
 
@@ -129,6 +129,6 @@ Sicherheitsregeln:
 | Foundry-Suite `contracts/test` inkl. Fuzz (1024 Runs): 13 Contract-Tests, dazu `Deploy.t.sol` mit acht Szenarien (P2V mit zwoelf IDs, Genesis mit reservierten IDs, Platzhalter-Adresse, MINT_COUNT-Grenzen, Royalty-Obergrenze) | laeuft in CI (`.github/workflows/nft.yml`) |
 | `tools/test_preflight.py` (26 Tests: Gates, Konstanten gegen Build-Skripte und Contract, Variablen von `Deploy.s.sol`, veraltete Exporte, die `forge`-Snippets aus `DEPLOY.md` mit Forge-Attrappe) | laeuft in CI, Job `metadata` |
 | `tools/test_verify_deploy.py` (36 Tests: Pruefungen gegen eine nachgebildete Kette, Parser gegen aufgezeichnete `cast`-Ausgaben, RPC-URL nie in argv oder Meldungen, Konstanten gegen Contract und Foundry-Test) | laeuft in CI, Job `metadata` |
-| `tools/test_manifests.py` (6 Tests: Genesis und P2V verwenden fuer jeden Zwilling dieselbe Quelle, reservierte Quellen existieren und sind analysiert, Retuschen sind aus einem vorhandenen Original reproduzierbar, ausgeschlossene Werke kehren nicht ueber einen anderen Token zurueck) | laeuft in CI, Job `metadata` |
+| `tools/test_manifests.py` (7 Tests: Genesis und P2V verwenden fuer jeden Zwilling dieselbe Quelle, reservierte Quellen existieren und sind analysiert, Retuschen sind aus einem vorhandenen Original reproduzierbar, ausgeschlossene Werke kehren nicht ueber einen anderen Token zurueck, Quellen mit C2PA-Herkunftsangabe werden nur unveraendert uebernommen) | laeuft in CI, Job `metadata` |
 | `tools/e2e_local.sh`: beide Kollektionen per `Deploy.s.sol` auf anvil deployen, mit `verify_deploy` pruefen, Fehlerfaelle (gemintete reservierte ID, falsche Chain-ID, falsches Manifest, offener Owner-Wechsel) | laeuft in CI, Job `contracts`; lokal einmal mit Foundry 1.5.1 bestanden |
 | `build_metadata.py --strict` | schlaegt erwartungsgemaess fehl, bis CID und Royalty-Empfaenger gesetzt sind |
