@@ -114,7 +114,7 @@ Das Werkzeug `tools/verify_deploy.py` liest die Erwartungen aus `preflight` (Man
 | Code an der Adresse, `MAX_ROYALTY_BPS`, ERC-165 (ERC-721, ERC-2981, EIP-4906) | es ist dieser Contract |
 | `name()`, `symbol()`, `MAX_SUPPLY()` | Kollektion stimmt mit dem Manifest ueberein |
 | `royaltyInfo` (Empfaenger, Satz), `contractURI()` | Royalty und Collection-Metadaten |
-| reservierte IDs (hold) ungemintet | Kern: Wave-II-IDs von Genesis (8, 9) sind frei |
+| reservierte IDs (hold) ungemintet | Kern: die Wave-II-ID von Genesis (9) ist frei |
 | `totalSupply()` gleich Zahl der geminteten IDs, `tokenURI` jeder geminteten ID zeigt auf die CID | Zaehler stimmt, keine veraltete CID |
 | `--minted`, `--holder`, `--expect-owner`, `--expect-frozen` (optional) | Erwartung nach Mint, Uebergabe und Freeze |
 
@@ -149,14 +149,14 @@ Manuell, nicht ueber `make`. Es gibt bewusst kein Mainnet-Ziel.
   export ETH_RPC_URL=$BASE_RPC_URL
   python3 tools/verify_deploy.py p2v --address 0x... --chain-id 8453 --minted all --holder $MINT_TO --expect-owner $OWNER --expect-frozen no
   ```
-- Genesis deployt MAX_SUPPLY 9 und mintet 1..7. Die IDs 8 und 9 bleiben reserviert (Wave II, siehe README Abschnitt 3).
+- Genesis deployt MAX_SUPPLY 9 und mintet 1..8 (`MINT_COUNT` 8). Die ID 9 bleibt reserviert (Wave II, siehe README Abschnitt 3).
 
 ## 6. Ownership und Freeze
 
 1. Ownership an eine Multisig uebertragen (Ownable2Step): `transferOwnership(<safe>)`, danach `acceptOwnership()` aus dem Safe. Erst nach dem Accept ist der Wechsel vollzogen.
 2. `freezeMetadata()` ist irreversibel. Danach sind `baseURI` und `contractURI` fuer immer fest, und `PermanentURI` wird fuer jede ID von 1 bis MAX_SUPPLY emittiert.
    - P2V: nach dem Mint aller zwoelf Token und erfolgreicher Verifikation.
-   - Genesis: erst nachdem Wave II (IDs 8 und 9) fertig ist, sonst sind diese IDs ohne Metadaten eingefroren.
+   - Genesis: erst nachdem Wave II (ID 9) fertig ist, sonst ist diese ID ohne Metadaten eingefroren.
 3. Ein Royalty-Wechsel bleibt auch nach dem Freeze moeglich (`setDefaultRoyalty`, Obergrenze 10 %).
 4. Danach erneut verifizieren, jetzt mit den Endwerten: `python3 tools/verify_deploy.py <p2v|genesis> --address 0x... --chain-id <84532|8453> --minted all --expect-owner <safe> --expect-frozen yes`. Solange `acceptOwnership()` aussteht, nennt der Bericht den offenen `pendingOwner()`, und `--expect-owner <safe>` schlaegt fehl.
 
@@ -188,7 +188,7 @@ Sind die mintbaren IDs kein Praefix 1..N (zum Beispiel 1 bis 7 und 9 mit 8 auf h
 | Marktplatz zeigt falschen Namen | on-chain `name()` weicht vom Manifest ab | Contract neu deployen, solange nichts gemintet ist. Der Name ist nach dem Deploy fest |
 | Metadaten zeigen ins Leere | CID nicht erreichbar, nur lokal gepinnt | zweiten Pin anlegen (Schritt 2), `setBaseURI` auf die neue CID, solange nicht eingefroren |
 | falsche CID deployt | veralteter Export | `setBaseURI(ipfs://<neue CID>/metadata/)` und `setContractURI`, solange nicht eingefroren |
-| `verify_deploy`: `reservierte IDs (hold) sind ungemintet` schlaegt fehl | eine reservierte ID wurde gemintet (zum Beispiel Genesis 8 oder 9 vor Wave II) | nicht freezen. Token pruefen, Wave II danach entsprechend planen. Eine gemintete ID laesst sich nicht zurueckholen |
+| `verify_deploy`: `reservierte IDs (hold) sind ungemintet` schlaegt fehl | eine reservierte ID wurde gemintet (zum Beispiel Genesis 9 vor Wave II) | nicht freezen. Token pruefen, Wave II danach entsprechend planen. Eine gemintete ID laesst sich nicht zurueckholen |
 | `verify_deploy`: Exit 2 `RPC-Fehler` | URL falsch, Netz weg, Rate-Limit | `ETH_RPC_URL` pruefen und erneut starten. Es gibt keine Teilaussage |
 | `verify_deploy`: `Chain-ID` schlaegt fehl | URL zeigt auf eine andere Kette als `--chain-id` | die richtige URL setzen, nicht die Chain-ID anpassen |
 

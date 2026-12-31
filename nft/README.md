@@ -19,7 +19,7 @@ Messwerte aus `tools/analyze.py` (Rohdaten in `analysis.json`). Neon Index = Ant
 | 08 BSS Genre Router | 800x450 GIF | 80 | 0.26 | 0.66 | 0.11 | #021530 | Token 6 (animiert) |
 | 09 Logo Codex | 1672x941 | 1 | 0.36 | 0.60 | 0.15 | #020A18 | Token 7 |
 | 10 TwoDivision Banner | 1280x426 | 1 | 0.06 | 0.94 | 0.01 | #000A1C | Collection-Banner |
-| 11 Neon Drive v2 | 2720x1536 | 1 | 0.16 | 0.91 | 0.21 | #070415 | Wave II, ID 8 reserviert |
+| 11 Neon Drive v2 | 2720x1536 | 1 | 0.16 | 0.91 | 0.21 | #070415 | Wave II, ID 8 (Status mint) |
 
 Visuelle Lesart:
 
@@ -41,7 +41,7 @@ Visuelle Lesart:
 
 ## 3. Wave II
 
-Neon Drive (ID 8) und 97.5 (ID 9) sind im Contract reserviert (`MAX_SUPPLY = 9`), werden beim Deploy aber nicht gemintet (`MINT_COUNT = 7`).
+Beide Wave-II-IDs sind im Contract angelegt (`MAX_SUPPLY = 9`). Neon Drive (ID 8) ist freigegeben (Status `mint`) und wird beim Deploy mitgemintet (`MINT_COUNT = 8`). 97.5 (ID 9) bleibt reserviert und wird nicht gemintet.
 
 Neon Drive (ID 8) nutzt die markenlose Neufassung `11-neon-drive-v2.png`, dasselbe Bild wie der P2V-Zwilling (P2V-Token 10). Die retuschierte Erstfassung bleibt als `exclude` im Manifest, weil Kuehlergrill und Karosserie weiterhin einem Serienmodell entsprachen. `tools/test_manifests.py` prueft, dass Genesis und P2V fuer jeden Zwilling dieselbe Quelle verwenden und dass Quellen mit C2PA-Herkunftsangabe unveraendert uebernommen werden.
 
@@ -56,11 +56,11 @@ Freigabe-Gate: Jedes Werk fuehrt in `collection.json` eine `clearance`-Liste. `b
 
 Offene Punkte:
 
-1. Neon Drive: Nutzungsbedingungen von Canva. Erledigt, Lesebefund in `clearance/wave2.md` (keine Rechtsberatung). Auflage: Die Herkunftsangaben der Quelle bleiben erhalten, Token 8 wird deshalb nur per `copy` aufbereitet. Der Punkt Front (Emblem, Grill, Herstellerform) ist per Sichtpruefung der Neufassung auf `done`, das ist keine rechtliche Pruefung. Token 8 hat damit keinen offenen Freigabepunkt mehr.
+1. Neon Drive: Nutzungsbedingungen von Canva. Erledigt, Lesebefund in `clearance/wave2.md` (keine Rechtsberatung). Auflage: Die Herkunftsangaben der Quelle bleiben erhalten, Token 8 wird deshalb nur per `copy` aufbereitet. Der Punkt Front (Emblem, Grill, Herstellerform) ist per Sichtpruefung der Neufassung auf `done`, das ist keine rechtliche Pruefung. Token 8 hat damit keinen offenen Freigabepunkt mehr und steht seit 2026-12-31 auf `mint`.
 2. 97.5: Nutzungsbedingungen und Wasserzeichen des Bildgenerators. Erledigt, Plan Google AI Pro, Lesebefund in `clearance/wave2.md` (keine Rechtsberatung).
 3. 97.5 (einziger offener Punkt von Wave II): Schriftliche Freigabe von Radio LoRa fuer LR-Kuerzel und Frequenz. Entwurf der Anfrage und Befund zum Generator: `clearance/wave2.md`.
 
-Release-Ablauf: Punkte auf `done`, Status auf `mint`, `make metadata-strict`, `make pin`, dann `setBaseURI(ipfs://<neue METADATA_CID>/metadata/)` und `mint(<to>, 8|9)`. `freezeMetadata()` erst nach Wave II ausfuehren, sonst sind die IDs 8 und 9 ohne Metadaten eingefroren.
+Release-Ablauf fuer ID 9: Punkte auf `done`, Status auf `mint`, `make metadata-strict`, `make pin`, dann `setBaseURI(ipfs://<neue METADATA_CID>/metadata/)` und `mint(<to>, 9)`. ID 8 ist bereits freigegeben: Wird Genesis noch nicht deployt, mintet das Deploy-Skript sie mit. `freezeMetadata()` erst nach Wave II ausfuehren, sonst ist die ID 9 ohne Metadaten eingefroren.
 
 ## 4. Architektur
 
@@ -72,7 +72,7 @@ flowchart LR
   B --> E[build_metadata.py --strict]
   D --> E
   F[collection.json<br/>Kuration + Traits] --> E
-  E --> G[build/metadata/1..7.json<br/>build/collection.json]
+  E --> G[build/metadata/1..8.json<br/>build/collection.json]
   G -->|ipfs add CIDv1| H[(METADATA_CID)]
   H --> I[Deploy.s.sol<br/>Ledger-Signatur]
   I --> J[BlueDimensionGenesis<br/>ERC-721 + ERC-2981 + EIP-4906]
@@ -81,7 +81,7 @@ flowchart LR
 
 Contract `contracts/src/BlueDimensionGenesis.sol`:
 
-- ERC-721 (OpenZeppelin 5.1), feste Maximalmenge, IDs 1..7, jede ID genau einmal.
+- ERC-721 (OpenZeppelin 5.1), feste Maximalmenge (9), IDs 1..9, jede ID genau einmal.
 - Nur Owner mintet, kein Public Mint, kein Ether im Contract, keine Withdraw-Logik als Angriffsflaeche.
 - Ownable2Step gegen Fehltransfer der Ownership.
 - ERC-2981 Royalties, Standard 7.5 %, harte Obergrenze 10 %.

@@ -187,7 +187,7 @@ class Verify(Scenario):
 
     def test_genesis_reserved_ids_from_real_manifest(self):
         rep = pf.check("genesis", ROOT)  # echte Manifeste: Platzhalter blockiert, mint/hold sind trotzdem gelesen
-        self.assertEqual((rep.mint, rep.hold), (list(range(1, 8)), [8, 9]))
+        self.assertEqual((rep.mint, rep.hold), (list(range(1, 9)), [9]))
 
 
 class ParseIds(unittest.TestCase):

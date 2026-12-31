@@ -38,7 +38,7 @@ Nicht geprüft:
 - Ob an rein maschinell erzeugten Inhalten in der Schweiz oder der EU Urheberrecht besteht (README, Abschnitt 2). Die Bedingungen regeln nur das Verhältnis zu Canva.
 - Das abgeleitete P2V-Modell (Token 10, GLB-Datei) trägt die C2PA-Angabe der Bildquelle nicht. Ob 1b auch Ableitungen erfasst, lässt der Wortlaut offen. Die KI-Kennzeichnung steht in den P2V-Metadaten. Für Token 10 gilt weiter die Übernahme durch DJ Jesse Jay vom 2026-12-09.
 
-Damit hat Token 8 keinen offenen Freigabepunkt mehr. Die Freigabe zu `mint` setzt der Rechteinhaber im Manifest. Das Genesis-Gate muss dafür nicht geändert werden, `accepted` wird für Token 8 nicht gebraucht.
+Damit hat Token 8 keinen offenen Freigabepunkt mehr. Der Rechteinhaber hat Token 8 am 2026-12-31 im Manifest auf `mint` gesetzt. Das Genesis-Gate muss dafür nicht geändert werden, `accepted` wird für Token 8 nicht gebraucht.
 
 ## Token 9: 97.5
 
@@ -108,5 +108,5 @@ Wenn die Antwort vorliegt, trägt die verantwortliche Person den Punkt in `colle
 
 1. Status des Tokens in `collection.json` von `hold` auf `mint` setzen.
 2. `make metadata-strict`, danach `make pin`.
-3. `setBaseURI(ipfs://<neue METADATA_CID>/metadata/)` und `mint(<to>, 8)` beziehungsweise `mint(<to>, 9)`.
+3. `setBaseURI(ipfs://<neue METADATA_CID>/metadata/)` und `mint(<to>, 9)`. Eine ID, die vor dem ersten Genesis-Deploy auf `mint` steht (heute die 8), mintet das Deploy-Skript mit. `preflight --env` setzt `MINT_COUNT` entsprechend.
 4. `freezeMetadata()` erst, wenn beide Wave-II-IDs gemintet sind.
