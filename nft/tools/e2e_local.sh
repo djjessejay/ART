@@ -91,13 +91,13 @@ expect_fail() {  # $1 = Muster in der Ausgabe, Rest = Argumente fuer verify; erw
   echo "  erwartet fehlgeschlagen: $pat"
 }
 
-# --- Genesis: 9 IDs, 1..7 gemintet, 8 und 9 reserviert
+# --- Genesis: 9 IDs, 1..8 gemintet, 9 reserviert
 step "Genesis"
 deploy genesis
 GENESIS="$ADDR"
 verify genesis --address "$GENESIS" --chain-id 31337 --minted all --holder "$HOLDER" --expect-owner "$OWNER_ADDR" --expect-frozen no | tail -3
-send "$OWNER_ADDR" "$GENESIS" "mint(address,uint256)" "$HOLDER" 8
-expect_fail "GEMINTET: \[8\]" genesis --address "$GENESIS" --chain-id 31337
+send "$OWNER_ADDR" "$GENESIS" "mint(address,uint256)" "$HOLDER" 9
+expect_fail "GEMINTET: \[9\]" genesis --address "$GENESIS" --chain-id 31337
 expect_fail "Chain-ID" genesis --address "$GENESIS" --chain-id 8453
 
 # --- P2V: 12 IDs, alle gemintet; danach Freeze und zweistufige Ownership-Uebergabe
