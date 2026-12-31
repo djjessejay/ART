@@ -4,7 +4,8 @@ Aufruf aus nft/:  python -m unittest discover -s tools -p "test_*.py" -v
 
 Geprueft wird, was kein Build-Skript allein sieht: dass Genesis und P2V dieselbe Quelle fuer
 dasselbe Werk verwenden, dass jede reservierte (hold) Quelle existiert und analysiert ist und dass
-ein ausgeschlossenes Werk nicht ueber einen anderen Token wieder in die Kollektion gelangt.
+ein ausgeschlossenes Werk nicht ueber einen anderen Token wieder in die Kollektion gelangt. Dazu kommt die
+Auflage, dass Quellen mit C2PA-Herkunftsangabe nur unveraendert uebernommen werden.
 """
 import json
 import sys
@@ -76,6 +77,25 @@ class WaveTwoSources(unittest.TestCase):
         for t in self.genesis:
             if t.get("status") == "exclude":
                 self.assertTrue(t.get("reason", "").strip(), f"{t['name']}: reason fehlt")
+
+    def test_prepare_keeps_the_provenance_record_of_ai_sources(self):
+        """Canva untersagt, Herkunftsangaben KI-erzeugter Bilder zu entfernen (AI Product Terms 1b).
+
+        Die Operation copy uebernimmt die Datei byteweise. crop und poster kodieren mit Pillow neu und
+        lassen den C2PA-Block fallen. Traegt eine Quelle einen, darf das Werk nur per copy aufbereitet werden.
+        """
+        with_record = []
+        for t in self.live(self.genesis):
+            if b"c2pa" not in self.source_file(t).read_bytes():
+                continue
+            with_record.append(t["id"])
+            op = t.get("prepare", {"op": "copy"})["op"]
+            self.assertEqual(
+                op,
+                "copy",
+                f"Token {t['id']} {t['name']}: Quelle traegt eine C2PA-Herkunftsangabe, Operation {op!r} wuerde sie entfernen",
+            )
+        self.assertIn(8, with_record, "Token 8: die Quelle sollte eine C2PA-Herkunftsangabe tragen")
 
     def test_open_items_stay_visible_in_the_manifest(self):
         """Ein Freigabepunkt darf nur durch eine Eintragung im Manifest schliessen, nie durch dieses Werkzeug."""

@@ -9,12 +9,36 @@ Quelle ist die markenlose Neufassung `11-neon-drive-v2.png`, dasselbe Bild wie P
 | Punkt | Zustand | Anmerkung |
 |---|---|---|
 | Front ohne Emblem, Kühlergrill oder Herstellerform (Neufassung v2) | done | Sichtprüfung am Bild: Lichtleiste statt Grill, kein Emblem, generische Frontform. Keine rechtliche Prüfung. |
-| Canva-Nutzungsbedingungen für NFT-Nutzung KI-generierter Inhalte | open | Für P2V-Token 10 am 2026-12-09 von DJ Jesse Jay auf eigene Verantwortung übernommen. Das gilt nicht automatisch für Token 8, und das Genesis-Gate kennt nur `done`. |
+| Canva-Nutzungsbedingungen für NFT-Nutzung KI-generierter Inhalte | done | Lesebefund vom 2026-12-31, keine Rechtsberatung, Einzelheiten unten. Die Übernahme auf eigene Verantwortung bei P2V-Token 10 ist davon unabhängig. |
 
-Zwei Wege, den offenen Punkt zu schliessen:
+### Punkt: Canva-Nutzungsbedingungen (erledigt)
 
-1. Die Bedingungen lesen und den Punkt auf `done` setzen, mit einer `note`, was geprüft wurde.
-2. Auf eigene Verantwortung übernehmen wie bei P2V. Dafür muss das Genesis-Gate (`build_metadata.py` und `preflight.py`) `accepted` zulassen. Das ist eine Entscheidung für die Kollektion und noch nicht umgesetzt.
+Das Bild entstand mit dem Canva-Bildgenerator. Gelesen am 2026-12-31 (keine Rechtsberatung), jeweils die Fassung, die an diesem Tag online stand:
+
+- AI Product Terms, Stand 2026-11-30 (https://www.canva.com/policies/ai-product-terms/)
+- Terms of Use, gültig ab 2026-12-11 (https://www.canva.com/policies/terms-of-use/)
+- Acceptable Use Policy, Stand 2025-08-07 (https://www.canva.com/policies/acceptable-use-policy/)
+- Feature-Specific Terms, Stand 2026-12-04 (https://www.canva.com/policies/feature-specific-terms/), ohne Eintrag zur Bildgenerierung
+
+Eigentum und Nutzung:
+
+- 2b: Der Output gehört dem Nutzer ("you own your Output"), ausser er ändert oder enthält Licensed Content aus der Canva-Bibliothek. Für dieses Bild gibt es dazu keinen Hinweis: Das XMP-Feld `Canva:AI-generation-source` nennt `GENERATE_IMAGE`, nicht die Bibliothek.
+- 2d: Der Output darf für jeden rechtmässigen Zweck genutzt werden, auf eigenes Risiko. Andere Nutzer können ähnlichen Output erhalten, das Eigentum erstreckt sich nicht auf deren Output.
+- NFT, Blockchain, Krypto und Weiterverkauf von Output kommen in keinem der vier Dokumente vor. Es gibt also weder eine Erlaubnis noch ein Verbot, die Bedingungen schweigen dazu.
+
+Auflagen, die für dieses Werk gelten (AI Product Terms 1b):
+
+- Herkunftsangaben nicht entfernen oder verändern, ausdrücklich Metadaten, Wasserzeichen und Labels. Die Quelle `11-neon-drive-v2.png` trägt eine C2PA-Herkunftsangabe, EXIF `Artist: AI generated` und das Canva-XMP-Feld. `prepare_assets.py` übernimmt die Datei für Token 8 byteweise (Operation `copy`). Eine Aufbereitung mit `crop` oder `poster` würde die Angaben verlieren, weil Pillow neu kodiert. `tools/test_manifests.py` lässt das für jede Quelle mit C2PA-Angabe nicht zu.
+- Den Output nicht als von Menschen erstellt ausgeben. Die KI-Kennzeichnung steht in den Metadaten jedes Tokens (`properties.ai_disclosure`, Trait `Creation`) und muss bleiben.
+- Den Output nicht zum Training oder Destillieren von Modellen verwenden.
+
+Nicht geprüft:
+
+- Ob für das Canva-Konto ein eigener Subscription Agreement gilt. Die AI Product Terms gelten ergänzend zu den Terms of Use "or your applicable subscription agreement".
+- Ob an rein maschinell erzeugten Inhalten in der Schweiz oder der EU Urheberrecht besteht (README, Abschnitt 2). Die Bedingungen regeln nur das Verhältnis zu Canva.
+- Das abgeleitete P2V-Modell (Token 10, GLB-Datei) trägt die C2PA-Angabe der Bildquelle nicht. Ob 1b auch Ableitungen erfasst, lässt der Wortlaut offen. Die KI-Kennzeichnung steht in den P2V-Metadaten. Für Token 10 gilt weiter die Übernahme durch DJ Jesse Jay vom 2026-12-09.
+
+Damit hat Token 8 keinen offenen Freigabepunkt mehr. Die Freigabe zu `mint` setzt der Rechteinhaber im Manifest. Das Genesis-Gate muss dafür nicht geändert werden, `accepted` wird für Token 8 nicht gebraucht.
 
 ## Token 9: 97.5
 
